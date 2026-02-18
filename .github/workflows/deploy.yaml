@@ -62,7 +62,7 @@ jobs:
           find storage -type d -exec touch {}/.gitkeep \;
 
       # -----------------------------
-      # 6️⃣ Copy storage to public (simulate storage link)
+     
       # -----------------------------
 
 
