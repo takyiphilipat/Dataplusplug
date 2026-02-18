@@ -1,0 +1,17 @@
+/* Make Filament header taller */
+.filament-app-header {
+    height: 80px; /* default is ~56px */
+    padding: 0 2rem;
+}
+
+/* Make the header text bigger */
+.filament-app-header .filament-app-header-branding {
+    font-size: 1.5rem; /* default ~1.25rem */
+    font-weight: 700;
+}
+
+/* Make the header text bigger */
+.filament-app-header .filament-app-header-branding span {
+    font-size: 1.5rem; /* default ~1.25rem */
+    font-weight: 700;
+}
