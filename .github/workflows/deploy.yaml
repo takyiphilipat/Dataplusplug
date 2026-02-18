@@ -78,7 +78,7 @@ jobs:
       # -----------------------------
       # 8️⃣ Deploy Laravel core files
       # -----------------------------
-           - name: 📤 Deploy Laravel Core Files
+      - name: 📤 Deploy Laravel Core Files
         uses: SamKirkland/FTP-Deploy-Action@v4.3.4
         with:
           server: ${{ secrets.FTP_HOST }}
