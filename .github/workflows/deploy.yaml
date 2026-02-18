@@ -86,10 +86,7 @@ jobs:
           password: ${{ secrets.FTP_PASS }}
           server-dir: /vjaydataplus.page.gd/htdocs/laravel/
           local-dir: ./
-          passive: true
-          timeout: 1200
-          retry: 3
-          dangerous-clean-slate: false
+
           exclude: |
             **/.git*
             **/.git*/**
@@ -103,7 +100,7 @@ jobs:
             **/storage/framework/cache/data/*
             **/storage/framework/sessions/*
             **/storage/framework/views/*
-
+          dangerous-clean-slate: false
 
       # -----------------------------
       # 9️⃣ Deploy public folder (includes storage)
