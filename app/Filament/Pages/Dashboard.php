@@ -1,6 +1,7 @@
 <?php
 
-namespace App\Filament\Agent\Pages;
+namespace App\Filament\Pages;
+
 
 use Filament\Pages\Dashboard as BaseDashboard;
 use App\Filament\Agent\Widgets\AgentStatsOverview;
