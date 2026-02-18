@@ -31,5 +31,4 @@ class Dashboard extends BaseDashboard
         'widgets' => $this->getWidgets(),
     ]);
 }
-
 }

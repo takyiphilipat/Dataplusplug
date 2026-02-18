@@ -10,6 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30000
 
+
     steps:
       # -----------------------------
       # 1️⃣ Checkout the repository
@@ -77,7 +78,7 @@ jobs:
       # -----------------------------
       # 8️⃣ Deploy Laravel core files
       # -----------------------------
-      - name: 📤 Deploy Laravel Core Files
+           - name: 📤 Deploy Laravel Core Files
         uses: SamKirkland/FTP-Deploy-Action@v4.3.4
         with:
           server: ${{ secrets.FTP_HOST }}
@@ -85,6 +86,10 @@ jobs:
           password: ${{ secrets.FTP_PASS }}
           server-dir: /vjaydataplus.page.gd/htdocs/laravel/
           local-dir: ./
+          passive: true
+          timeout: 1200
+          retry: 3
+          dangerous-clean-slate: false
           exclude: |
             **/.git*
             **/.git*/**
@@ -98,7 +103,7 @@ jobs:
             **/storage/framework/cache/data/*
             **/storage/framework/sessions/*
             **/storage/framework/views/*
-          dangerous-clean-slate: false
+
 
       # -----------------------------
       # 9️⃣ Deploy public folder (includes storage)
