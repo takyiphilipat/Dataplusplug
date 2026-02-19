@@ -52,7 +52,7 @@ class AdminPanelProvider extends PanelProvider
 
 
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
-          
+
           ->pages([
                 Dashboard::class,
             ])
@@ -75,7 +75,9 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
-            ]);
+            ])
+            ->authGuard('web');
+
 
     }
 }

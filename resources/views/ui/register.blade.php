@@ -116,6 +116,31 @@
                             </div>
                         </div>
 
+
+
+                        <div class="row form-group">
+                            <div class="col-md-12 mb-3 mb-md-0">
+                                <label class="text-black" for="last_name">Username</label>
+                                <input
+                                    type="text"
+                                    id="name"
+                                    name="name"
+                                    class="form-control @error('name') is-invalid @enderror"
+                                    placeholder="Enter your username"
+                                    value="{{ old('name') }}"
+                                    required
+                                    autocomplete="family-name">
+                                @error('name')
+                                    <div class="invalid-feedback">
+                                        <i class="fas fa-exclamation-circle"></i> {{ $message }}
+                                    </div>
+                                @enderror
+                            </div>
+                        </div>
+
+
+                     
+
                         <!-- Password -->
                         <div class="row form-group">
                             <div class="col-md-12 mb-3 mb-md-0">

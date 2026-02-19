@@ -11,10 +11,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->trustProxies(at: '*');  // 👈 Separate call
+
         $middleware->validateCsrfTokens(except: [
             'webhook/paystack',
-            // You can add more webhook URLs here if needed
-            // 'webhook/*', // Uncomment to exclude all webhooks
+            // 'webhook/*',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -28,14 +28,19 @@
              @endguest
                  @auth
             <li>
-            <form method="POST" action="{{ route('logout') }}" id="logout-form-user">
-                @csrf
-                <a href="{{ route('logout') }}"
-                class="fas fa-sign-out-alt nav-item {{ request()->routeIs('logout') ? 'active' : '' }}"
-                onclick="event.preventDefault(); document.getElementById('logout-form-user').submit();">
-                    Logout
-                </a>
-            </form>
+            <a href="#"
+           class="nav-item"
+           onclick="event.preventDefault(); document.getElementById('mobile-logout-form').submit();">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Logout</span>
+        </a>
+
+        <form id="mobile-logout-form" 
+              action="{{ route('logout') }}" 
+              method="POST" 
+              style="display: none;">
+            @csrf
+        </form>
         </li>
         @endauth
 

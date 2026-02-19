@@ -2,22 +2,45 @@
 <!-- Add this before closing </body> tag or create as ui/mobile-nav-widget.blade.php -->
 
 <nav class="mobile-bottom-nav">
-    <a href="{{ route('home') }}" class="nav-item {{ request()->routeIs('home') ? 'active' : '' }}">
+
+    <a href="{{ route('home') }}" 
+       class="nav-item {{ request()->routeIs('home') ? 'active' : '' }}">
         <i class="fas fa-home"></i>
         <span>Home</span>
     </a>
 
-    <a href="#" class="nav-item {{ request()->routeIs('orders') ? 'active' : '' }}">
+    <a href="#" 
+       class="nav-item {{ request()->routeIs('orders') ? 'active' : '' }}">
         <i class="fas fa-box"></i>
         <span>Orders</span>
     </a>
 
+    @guest
+        <a href="{{ route('login') }}" 
+           class="nav-item {{ request()->routeIs('login') ? 'active' : '' }}">
+            <i class="fas fa-user-tie"></i>
+            <span>Be Agent</span>
+        </a>
+    @endguest
 
-    <a href="{{ filament()->getPanel('admin')->getUrl() }}" class="nav-item {{ request()->is('admin*') ? 'active' : '' }}">
-        <i class="fas fa-user-tie"></i>
-        <span>Admin</span>
-    </a>
+    @auth
+        <a href="#"
+           class="nav-item"
+           onclick="event.preventDefault(); document.getElementById('mobile-logout-form').submit();">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Logout</span>
+        </a>
+
+        <form id="mobile-logout-form" 
+              action="{{ route('logout') }}" 
+              method="POST" 
+              style="display: none;">
+            @csrf
+        </form>
+    @endauth
+
 </nav>
+
 
 <style>
 /* ===================================
