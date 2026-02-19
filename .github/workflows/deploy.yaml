@@ -84,7 +84,7 @@ jobs:
           server: ${{ secrets.FTP_HOST }}
           username: ${{ secrets.FTP_USER }}
           password: ${{ secrets.FTP_PASS }}
-          server-dir: /vjaydataplus.page.gd/htdocs/laravel/
+          server-dir: /vjaydata.wuaze.com/htdocs/laravel/
           local-dir: ./
 
           exclude: |
@@ -100,7 +100,7 @@ jobs:
             **/storage/framework/cache/data/*
             **/storage/framework/sessions/*
             **/storage/framework/views/*
-            vendor/**  
+            vendor/**
           dangerous-clean-slate: false
 
       # -----------------------------
@@ -112,7 +112,7 @@ jobs:
           server: ${{ secrets.FTP_HOST }}
           username: ${{ secrets.FTP_USER }}
           password: ${{ secrets.FTP_PASS }}
-          server-dir: /vjaydataplus.page.gd/htdocs/
+          server-dir: /vjaydata.wuaze.com/htdocs/
           local-dir: ./public/
           exclude: |
             **/.git*
@@ -130,10 +130,10 @@ jobs:
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
           echo ""
           echo "📁 Deployed to:"
-          echo "   /vjaydataplus.page.gd/htdocs/         → Public files + storage"
-          echo "   /vjaydataplus.page.gd/htdocs/laravel/ → Laravel core"
+          echo "   /vjaydata.wuaze.com/htdocs/         → Public files + storage"
+          echo "   /vjaydata.wuaze.com/htdocs/laravel/ → Laravel core"
           echo ""
-          echo "🌐 Site: https://vjaydataplus.page.gd"
+          echo "🌐 Site: https://vjaydata.wuaze.com"
           echo ""
           echo "⚠️  Post-deployment steps:"
           echo "   1. Verify .env file exists on server"
