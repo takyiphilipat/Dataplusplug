@@ -53,10 +53,10 @@
                 <div class="category-img-box">
                     <img
                         src="{{ $category->image
-                            ? asset('assets/images/categories/' . $category->image)
-                            : asset('assets/images/default-category.webp') }}"
-                        alt="{{ $category->name }}"
-                        loading="lazy">
+                        ? asset('assets/images/categories/' . basename($category->image))
+                        : asset('assets/images/default-category.webp') }}"
+                    alt="{{ $category->name }}"
+                    loading="lazy">
                 </div>
 
                 <div class="category-info">
