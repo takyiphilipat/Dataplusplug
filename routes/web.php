@@ -7,6 +7,7 @@ use App\Http\Controllers\OrdersController;
 use App\Http\Controllers\PaystackWebhookController;
 use App\Http\Controllers\AgentReferralController;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Artisan;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
@@ -30,11 +31,25 @@ Route::get('/payment/callback', [OrdersController::class, 'handlePaymentCallback
 Route::post('/webhook/paystack', [PaystackWebhookController::class, 'handle'])->name('webhook.paystack');
 
 
-
+///TO BE CLEARED AFTER TESTING
 Route::get('/run-migrations', function () {
     Artisan::call('migrate', ['--force' => true]);
     return 'Migrations executed!';
 });
+
+
+Route::get('/clear-cache-987654', function () {
+
+    Artisan::call('optimize:clear');
+
+    return 'Cache cleared successfully!';
+});
+
+
+
+
+
+
 //test route for dashboard
 
 Route::get('/test-balance', function () {
