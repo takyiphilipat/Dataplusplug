@@ -94,10 +94,10 @@ function sendToWhatsApp(e) {
     }
 
     // Your WhatsApp number (receiver)
-    const whatsappNumber = "233536561287"; // NO + sign
+    const whatsappNumber = "233247836454"; // NO + sign
 
     const text = `
-Hello VjayDataPlug 👋
+Hello VjayDataPlus 👋
 
 Phone: ${phone}
 Subject: ${subject}

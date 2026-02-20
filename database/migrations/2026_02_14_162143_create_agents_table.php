@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('agents', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->string('referral_code')->unique(); // Auto-generated code
+            $table->string('referral_code')->unique(); 
             $table->boolean('is_active')->default(true);
             $table->timestamps();
         });

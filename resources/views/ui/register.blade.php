@@ -23,7 +23,8 @@
                         </div>
                     @endif
 
-                    <form action="{{ route('register') }}" method="POST" class="p-4 border rounded bg-white shadow-sm">
+
+                    <form action="{{ route('register') }}" method="POST" enctype="multipart/form-data" class="p-4 border rounded bg-white shadow-sm">
                         @csrf
 
                         <!-- First Name -->
@@ -137,6 +138,28 @@
                                 @enderror
                             </div>
                         </div>
+
+                      
+
+                            <div class="row form-group">
+                                <div class="col-md-12 mb-3 mb-md-0">
+                                    <label class="text-black" for="avatar">Upload your logo</label>
+                                    <input type="file" id="avatar" name="avatar"
+                                        class="form-control @error('avatar') is-invalid @enderror"
+                                        accept="image/*"
+                                        onchange="previewAvatar(event)">
+                                    @error('avatar')
+                                        <div class="invalid-feedback">
+                                            <i class="fas fa-exclamation-circle"></i> {{ $message }}
+                                        </div>
+                                    @enderror
+                                    <img id="avatar-preview"
+                                        src="{{ asset('assets/images/logo.png') }}"
+                                        alt="Preview"
+                                        style="margin-top:10px;width:100px;height:100px;object-fit:contain;">
+                                </div>
+                            </div>
+
 
 
                      
@@ -442,4 +465,12 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 });
+
+function previewAvatar(event) {
+    const [file] = event.target.files;
+    if (file) {
+        document.getElementById('avatar-preview').src = URL.createObjectURL(file);
+    }
+}
 </script>
+

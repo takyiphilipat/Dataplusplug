@@ -17,9 +17,6 @@ Route::get('/contact', function () {
 })->name('contact');
 
 
-Route::get('/{referralCode}', [AgentReferralController::class, 'show'])
-    ->where('referralCode', '[A-Z0-9]{8}')
-    ->name('agent.referral');
 
 
 
@@ -114,3 +111,10 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__.'/auth.php';
+
+
+
+
+Route::get('/{referralCode}', [AgentReferralController::class, 'show'])
+    ->where('referralCode', '[A-Za-z0-9_]+')
+    ->name('agent.referral');

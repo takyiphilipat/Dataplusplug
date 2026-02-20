@@ -44,8 +44,12 @@
 
 
 
-        @include('ui.mobnav')
-        @include('ui.mainnav')
+       
+   @if (!request()->routeIs('agent.referral'))
+   
+    @include('ui.mainnav')
+@endif
+         @include('ui.mobnav')
         @include('ui.widget')
 
         <!-- Page Content -->

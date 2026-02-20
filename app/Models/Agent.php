@@ -18,14 +18,15 @@ class Agent extends Model
     ];
 
     // Auto-generate referral code when creating agent
-    protected static function booted()
-    {
-        static::creating(function ($agent) {
-            if (empty($agent->referral_code)) {
-                $agent->referral_code = self::generateUniqueReferralCode();
-            }
-        });
-    }
+   protected static function booted()
+{
+    static::creating(function ($agent) {
+        if (empty($agent->referral_code) && $agent->user) {
+            $agent->referral_code = $agent->user->name; // use username directly
+        }
+    });
+}
+
 
     public static function generateUniqueReferralCode(): string
     {

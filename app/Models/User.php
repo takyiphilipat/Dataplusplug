@@ -12,9 +12,6 @@ class User extends Authenticatable implements FilamentUser
 {
     use HasFactory, Notifiable;
 
-    /**
-     * The attributes that are mass assignable.
-     */
     protected $fillable = [
         'name',
         'first_name',
@@ -24,19 +21,14 @@ class User extends Authenticatable implements FilamentUser
         'password',
         'is_admin',
         'is_agent',
+        'avatar',
     ];
 
-    /**
-     * The attributes that should be hidden.
-     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * The attributes that should be cast.
-     */
     protected function casts(): array
     {
         return [
@@ -45,18 +37,6 @@ class User extends Authenticatable implements FilamentUser
             'is_admin' => 'boolean',
             'is_agent' => 'boolean',
         ];
-    }
-
-    /**
-     * Boot method to auto-generate full name
-     */
-    protected static function booted()
-    {
-        static::saving(function ($user) {
-            if ($user->first_name && $user->last_name) {
-                $user->name = $user->first_name . ' ' . $user->last_name;
-            }
-        });
     }
 
     /**
@@ -99,5 +79,16 @@ class User extends Authenticatable implements FilamentUser
     public function getFullNameAttribute(): string
     {
         return $this->first_name . ' ' . $this->last_name;
+    }
+
+    /**
+     * Generate avatar initials dynamically (no DB column needed)
+     */
+    public function getAvatarInitialsAttribute(): string
+    {
+        $firstInitial = $this->first_name ? strtoupper(substr($this->first_name, 0, 1)) : '';
+        $lastInitial  = $this->last_name ? strtoupper(substr($this->last_name, 0, 1)) : '';
+
+        return $firstInitial . $lastInitial;
     }
 }

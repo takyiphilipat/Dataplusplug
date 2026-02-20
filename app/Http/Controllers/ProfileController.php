@@ -8,6 +8,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 class ProfileController extends Controller
 {
@@ -24,18 +26,43 @@ class ProfileController extends Controller
     /**
      * Update the user's profile information.
      */
-    public function update(ProfileUpdateRequest $request): RedirectResponse
-    {
-        $request->user()->fill($request->validated());
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
+
+public function update(ProfileUpdateRequest $request): RedirectResponse
+{
+    $user = $request->user();
+    $user->fill($request->validated());
+
+    if ($request->hasFile('avatar')) {
+        $file = $request->file('avatar');
+        $filename = Str::random(20) . '.' . $file->getClientOriginalExtension();
+
+        $destination = public_path('images/avatars');
+        if (! File::exists($destination)) {
+            File::makeDirectory($destination, 0755, true);
         }
 
-        $request->user()->save();
+        // delete old avatar
+        if ($user->avatar) {
+            $old = public_path('images/avatars/' . $user->avatar);
+            if (File::exists($old)) {
+                File::delete($old);
+            }
+        }
 
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
+        $file->move($destination, $filename);
+        $user->avatar = $filename;
     }
+
+    if ($user->isDirty('email')) {
+        $user->email_verified_at = null;
+    }
+
+    $user->save();
+
+    return Redirect::route('profile.edit')->with('status', 'profile-updated');
+}
+
 
     /**
      * Delete the user's account.
