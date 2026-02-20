@@ -62,7 +62,19 @@ jobs:
           find storage -type d -exec touch {}/.gitkeep \;
 
       # -----------------------------
+              # Setup Node
+      - name: 🟢 Setup Node
+        uses: actions/setup-node@v4.0.2
+        with:
+          node-version: 20
 
+      # Install NPM packages
+      - name: 📦 Install NPM dependencies
+        run: npm install
+
+      # Build assets
+      - name: 🏗 Build frontend assets
+        run: npm run build
       # -----------------------------
 
 

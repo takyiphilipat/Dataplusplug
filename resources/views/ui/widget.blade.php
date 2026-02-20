@@ -3,20 +3,20 @@
 
 <nav class="mobile-bottom-nav">
 
-    <a href="{{ route('home') }}" 
+    <a href="{{ route('home') }}"
        class="nav-item {{ request()->routeIs('home') ? 'active' : '' }}">
         <i class="fas fa-home"></i>
         <span>Home</span>
     </a>
 
-    <a href="#" 
+    <a href="#"
        class="nav-item {{ request()->routeIs('orders') ? 'active' : '' }}">
         <i class="fas fa-box"></i>
         <span>Orders</span>
     </a>
 
     @guest
-        <a href="{{ route('login') }}" 
+        <a href="{{ route('login') }}"
            class="nav-item {{ request()->routeIs('login') ? 'active' : '' }}">
             <i class="fas fa-user-tie"></i>
             <span>Be Agent</span>
@@ -24,16 +24,16 @@
     @endguest
 
     @auth
-        <a href="#"
+        <a href="{{ route('search') }}"
            class="nav-item"
            onclick="event.preventDefault(); document.getElementById('mobile-logout-form').submit();">
             <i class="fas fa-sign-out-alt"></i>
             <span>Logout</span>
         </a>
 
-        <form id="mobile-logout-form" 
-              action="{{ route('logout') }}" 
-              method="POST" 
+        <form id="mobile-logout-form"
+              action="{{ route('logout') }}"
+              method="POST"
               style="display: none;">
             @csrf
         </form>

@@ -19,6 +19,10 @@ Route::get('/contact', function () {
 
 
 
+Route::get('/search', function () {
+    return view('pages.search');
+})->name('search');
+
 
 
 Route::post('/orders', [OrdersController::class, 'store'])->name('orders.store');

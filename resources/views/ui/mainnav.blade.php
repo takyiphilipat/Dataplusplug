@@ -15,7 +15,7 @@
             >
               <li class="active"><a href="{{ route('home') }}">Home</a></li>
               <li><a href="{{ route('contact') }}">Contact Us</a></li>
-            <li class="nav-item"> <a href="#" class="nav-item {{ request()->routeIs('orders') ? 'active' : '' }}">
+            <li class="nav-item"> <a href="{{ route('search') }}" class="nav-item {{ request()->routeIs('orders') ? 'active' : '' }}">
             <i class="fas fa-box"></i>
             <span>Orders</span>
              </a></li>
@@ -35,9 +35,9 @@
             <span>Logout</span>
         </a>
 
-        <form id="mobile-logout-form" 
-              action="{{ route('logout') }}" 
-              method="POST" 
+        <form id="mobile-logout-form"
+              action="{{ route('logout') }}"
+              method="POST"
               style="display: none;">
             @csrf
         </form>
