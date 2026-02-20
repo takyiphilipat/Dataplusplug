@@ -29,6 +29,12 @@ Route::get('/payment/callback', [OrdersController::class, 'handlePaymentCallback
 // This route is excluded from CSRF verification
 Route::post('/webhook/paystack', [PaystackWebhookController::class, 'handle'])->name('webhook.paystack');
 
+
+
+Route::get('/run-migrations', function () {
+    Artisan::call('migrate', ['--force' => true]);
+    return 'Migrations executed!';
+});
 //test route for dashboard
 
 Route::get('/test-balance', function () {
