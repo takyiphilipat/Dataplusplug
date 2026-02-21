@@ -210,9 +210,7 @@
             <h2 class="fw-bold" style="font-size:1.6rem; color:#1e293b;">
                 Order Tracking Results
             </h2>
-            <p class="results-summary">
-                <strong>{{ $beneficiaryNumber }}</strong>
-            </p>
+            
         </div>
 
         @forelse($orders as $order)
