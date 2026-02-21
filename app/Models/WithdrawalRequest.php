@@ -10,6 +10,7 @@ class WithdrawalRequest extends Model
     protected $fillable = [
         'agent_id',
         'amount',
+        'mobile_number', // <--- Add this line here!
         'status',
         'notes',
         'requested_at',

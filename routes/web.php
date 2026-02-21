@@ -9,6 +9,8 @@ use App\Http\Controllers\AgentReferralController;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Artisan;
 
+use App\Http\Controllers\SearchController;
+
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 
@@ -18,11 +20,9 @@ Route::get('/contact', function () {
 })->name('contact');
 
 
-
-Route::get('/search', function () {
-    return view('pages.search');
-})->name('search');
-
+//search routes
+Route::get('/search', [SearchController::class, 'index'])->name('search');
+Route::get('/search/results', [SearchController::class, 'results'])->name('search.results');
 
 
 Route::post('/orders', [OrdersController::class, 'store'])->name('orders.store');

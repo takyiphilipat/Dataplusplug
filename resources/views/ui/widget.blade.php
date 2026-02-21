@@ -9,18 +9,27 @@
         <span>Home</span>
     </a>
 
-    <a href="#"
+    <a href="{{ route('search') }}"
        class="nav-item {{ request()->routeIs('orders') ? 'active' : '' }}">
         <i class="fas fa-box"></i>
         <span>Orders</span>
     </a>
 
+
+    <a href="{{ route('contact') }}"
+       class="nav-item {{ request()->routeIs('contact') ? 'active' : '' }}">
+        <i class="fas fa-headset"></i>
+        <span>Contact</span>
+    </a>
+
     @guest
-        <a href="{{ route('login') }}"
-           class="nav-item {{ request()->routeIs('login') ? 'active' : '' }}">
-            <i class="fas fa-user-tie"></i>
-            <span>Be Agent</span>
-        </a>
+     <a href="#"
+   onclick="event.preventDefault(); openAgentModal();"
+   class="nav-item {{ request()->routeIs('login') ? 'active' : '' }}">
+   <i class="fas fa-user-tie"></i>
+   <span>Be Agent</span>
+</a>
+
     @endguest
 
     @auth

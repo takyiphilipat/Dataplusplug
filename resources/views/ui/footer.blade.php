@@ -8,12 +8,17 @@
               <ul class="list-unstyled float-start links">
                 <li><a href="#">About us</a></li>
                 <li><a href="#">Services</a></li>
-                <li><a href="#">FAQ</a></li>
-                <li><a href="#">Terms</a></li>
+                <li>
+            <a href="#"
+                onclick="event.preventDefault(); openTermsModal();">
+                Terms
+            </a>
+            </li>
+
               </ul>
 
             </div>
-       
+
           </div>
 
         </div>
@@ -29,15 +34,12 @@
                 document.write(new Date().getFullYear());
               </script>
               . All Rights Reserved. &mdash; Designed with love by
-              <a href="https://untree.co">Untree.co</a>
-              <!-- License information: https://untree.co/license/ -->
+              <a href="https://techbee.page.gd/">TechBee</a>
+
             </p>
-            <div>
-              Distributed by
-              <a href="https://themewagon.com/" target="_blank">themewagon</a>
-            </div>
+
           </div>
         </div>
       </div>
-      <!-- /.container -->
+
     </div>

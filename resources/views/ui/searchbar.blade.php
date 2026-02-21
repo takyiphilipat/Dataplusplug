@@ -22,18 +22,20 @@
                Track Your Order With Your Beneficiary Number
             </h1>
             <form
-              action="#"
-              class="narrow-w form-search d-flex align-items-stretch mb-3"
-              data-aos="fade-up"
-              data-aos-delay="200"
-            >
-              <input
+            action="{{ route('search.results') }}"
+            method="GET"
+            class="narrow-w form-search d-flex align-items-stretch mb-3"
+            data-aos="fade-up"
+            data-aos-delay="200">
+            <input
                 type="text"
+                name="beneficiary_number"
                 class="form-control px-4"
                 placeholder="Enter Beneficiary Number"
-              />
-              <button type="submit" class="btn btn-primary">Search</button>
-            </form>
+                value="{{ request('beneficiary_number') }}"
+            />
+            <button type="submit" class="btn btn-primary">Search</button>
+        </form>
           </div>
         </div>
       </div>

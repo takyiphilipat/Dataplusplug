@@ -1,83 +1,136 @@
-   <nav class="site-nav">
-      <div class="container">
-        <div class="menu-bg-wrap">
-          <div class="site-navigation">
-          <a href="{{ route('home') }}" class="logo m-0 float-start">
-                <div class="logo-wrap">
-                    <img
-                        src="{{ asset('assets/images/logo.png') }}"
-                        alt="vjaydataplus" >
-                </div>
-            </a>
+<nav class="site-nav">
+  <div class="container">
+    <div class="menu-bg-wrap">
+      <div class="site-navigation d-flex align-items-center justify-content-between">
 
-            <ul
-              class="js-clone-nav d-none d-lg-inline-block text-start site-menu float-end"
-            >
-              <li class="active"><a href="{{ route('home') }}">Home</a></li>
-              <li><a href="{{ route('contact') }}">Contact Us</a></li>
-            <li class="nav-item"> <a href="{{ route('search') }}" class="nav-item {{ request()->routeIs('orders') ? 'active' : '' }}">
-            <i class="fas fa-box"></i>
-            <span>Orders</span>
-             </a></li>
-             @guest
-            <li class="nav-item"><a href="{{ route('login') }}" class="nav-item {{ request()->routeIs('agent') ? 'active' : '' }}">
-                <i class="fas fa-user-tie"></i>
-                <span>Be Agent</span>
-            </a> </li>
+        <a href="{{ route('home') }}" class="logo m-0 d-flex align-items-center text-decoration-none">
+            <div class="logo-wrap">
+                @if(isset($agent) && $agent->user->avatar)
+                    <img src="{{ asset('images/avatars/' . $agent->user->avatar) }}" alt="Agent Avatar">
+                @else
+                    <img src="{{ asset('assets/images/logo.png') }}" alt="vjaydataplus">
+                @endif
+            </div>
 
-             @endguest
-                 @auth
-            <li>
-            <a href="#"
-           class="nav-item"
-           onclick="event.preventDefault(); document.getElementById('mobile-logout-form').submit();">
+            <div class="greeting-stack">
+                <span id="vjay-time-msg" class="text-top"></span>
+                <span class="text-bottom">{{ $agent->referral_code ?? 'VJAYDATAPLUS' }}</span>
+            </div>
+        </a>
+
+        <ul class="js-clone-nav d-none d-lg-inline-block text-start site-menu float-end m-0">
+          <li class="{{ request()->routeIs('home') ? 'active' : '' }}"><a href="{{ route('home') }}">Home</a></li>
+          <li class="{{ request()->routeIs('contact') ? 'active' : '' }}"><a href="{{ route('contact') }}">Contact Us</a></li>
+         <li class="nav-item">
+    <a href="{{ route('search') }}" class="nav-link {{ request()->routeIs('search') ? 'active' : '' }}">
+        <i class="fas fa-box"></i>
+        <span>Orders</span>
+    </a>
+</li>
+
+@guest
+<li class="nav-item">
+        <a href="#" class="nav-link" onclick="event.preventDefault(); openAgentModal();">
+            <i class="fas fa-user-tie"></i>
+            <span>Be Agent</span>
+        </a>
+    </li>
+    @endguest
+
+    @auth
+    <li class="nav-item">
+        <a href="#" class="nav-link" onclick="event.preventDefault(); document.getElementById('mobile-logout-form').submit();">
             <i class="fas fa-sign-out-alt"></i>
             <span>Logout</span>
         </a>
-
-        <form id="mobile-logout-form"
-              action="{{ route('logout') }}"
-              method="POST"
-              style="display: none;">
+        <form id="mobile-logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
             @csrf
         </form>
-        </li>
-        @endauth
+    </li>
+    @endauth
+        </ul>
 
-            </ul>
 
-            <a
-              href="#"
-              class="burger light me-auto float-end mt-1 site-menu-toggle js-menu-toggle d-inline-block d-lg-none"
-              data-toggle="collapse"
-              data-target="#main-navbar"
-            >
-              <span></span>
-            </a>
-          </div>
-        </div>
       </div>
-    </nav>
-    <style>
-    .logo-wrap {
-    height: 38px;              /* navbar standard */
-    max-width: 140px;          /* prevents oversized logos */
+    </div>
+  </div>
+</nav>
+
+<style>
+/* 1. Square Icon Styling */
+.logo-wrap {
+    height: 48px;              /* Slightly larger height */
+    width: 48px;               /* Force equal width for square */
     display: flex;
     align-items: center;
-    overflow: hidden;          /* crops ugly edges */
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 4px;        /* Sharp square with tiny corner smoothing */
+    background: #fff;
+    flex-shrink: 0;
 }
 
 .logo-wrap img {
     height: 100%;
-    width: auto;
-    max-width: 100%;
-    object-fit: contain;       /* no stretching */
-}
-.logo-wrap {
-    padding: 2px 0;
-}
-.logo-wrap {
-    max-width: 120px;
+    width: 100%;
+    object-fit: cover;         /* Fills the square without stretching */
 }
 
-    </style>
+/* 2. Stacking the Text */
+.greeting-stack {
+    display: flex;
+    flex-direction: column;    /* Top and Bottom layout */
+    margin-left: 12px;
+    line-height: 1.1;          /* Keeps lines close together */
+}
+
+/* 3. BIG Text Styling */
+.text-top {
+    color: #f7c744 !important;
+    font-weight: 900;
+    font-size: 0.8rem;         /* Slightly smaller for the "Morning/Afternoon" */
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.text-bottom {
+    color: #000000 !important;
+    font-weight: 900;
+    font-size: 1.4rem;         /* BIG Name/Referral Code */
+    text-transform: uppercase;
+    white-space: nowrap;
+    letter-spacing: -0.5px;
+}
+
+/* 4. Responsive (Mobile) */
+@media (max-width: 991px) {
+    .logo-wrap { height: 38px; width: 38px; }
+    .text-top { font-size: 0.7rem; }
+    .text-bottom { font-size: 1rem; }
+}
+</style>
+
+<script>
+(function() {
+    function setVjayGreeting() {
+        const target = document.getElementById('vjay-time-msg');
+        if (!target) return;
+
+        const hour = new Date().getHours();
+        let greeting = "";
+
+        if (hour >= 5 && hour < 12) {
+            greeting = "Good Morning";
+        } else if (hour >= 12 && hour < 17) {
+            greeting = "Good Afternoon";
+        } else {
+            greeting = "Good Evening";
+        }
+
+        target.textContent = greeting;
+    }
+
+    document.addEventListener('DOMContentLoaded', setVjayGreeting);
+    setVjayGreeting();
+})();
+</script>

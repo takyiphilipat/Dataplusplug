@@ -1,130 +1,90 @@
+@php
+    $agentId = auth()->user()->agent->id;
+    $history = \App\Models\WithdrawalRequest::where('agent_id', $agentId)
+        ->orderBy('created_at', 'desc')
+        ->take(5)
+        ->get();
+    $totalPaid = \App\Models\WithdrawalRequest::where('agent_id', $agentId)
+        ->where('status', 'approved')
+        ->sum('amount');
+@endphp
+
 <x-filament-panels::page>
-    {{-- Compact top stats --}}
-<div class="grid gap-1 mb-2 md:grid-cols-3">
-    <x-filament::card class="p-1 rounded shadow bg-emerald-600 text-white">
-        <div class="flex items-center justify-between">
-            <div>
-                <div class="text-[8px] font-medium opacity-90">Available</div>
-                <div class="text-sm font-semibold mt-0.5">GHS {{ number_format($totalEarnings, 2) }}</div>
-                <div class="text-[8px] opacity-80">Ready</div>
-            </div>
-            <!-- Font Awesome icon -->
-            <i class="fa-solid fa-wallet w-4 h-4 opacity-90"></i>
-        </div>
-    </x-filament::card>
+    <div class="space-y-6" id="request-withdrawal-page">
+        <style>
+            #request-withdrawal-page svg { width: 1rem !important; height: 1rem !important; vertical-align: middle; }
+            #request-withdrawal-page .stats-icon svg { width: 1.5rem !important; height: 1.5rem !important; }
+            #request-withdrawal-page .card {
+                background: white; padding: 1.25rem; border-radius: 0.75rem; border: 1px solid #e5e7eb; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+            }
+            @media (prefers-color-scheme: dark) {
+                #request-withdrawal-page .card { background: #1f2937; color: #f9fafb; border: 1px solid #374151; }
+            }
+            #request-withdrawal-page .notice-banner { background: #fffbeb; border-left: 4px solid #f59e0b; color: #92400e; }
+            @media (prefers-color-scheme: dark) {
+                #request-withdrawal-page .notice-banner { background: rgba(146, 64, 14, 0.1); color: #fbbf24; }
+            }
+        </style>
 
-    <x-filament::card class="p-1 rounded shadow">
-        <div class="flex items-center justify-between">
-            <div>
-                <div class="text-[8px] font-medium text-gray-600">Pending</div>
-                @if($pendingRequest)
-                    <div class="text-sm font-semibold text-warning-600 mt-0.5">GHS {{ number_format($pendingRequest->amount,2) }}</div>
-                    <div class="text-[8px] text-gray-500">Awaiting</div>
-                @else
-                    <div class="text-sm font-semibold text-gray-400 mt-0.5">—</div>
-                    <div class="text-[8px] text-gray-500">None</div>
-                @endif
-            </div>
-            <i class="fa-regular fa-clock w-4 h-4 {{ $pendingRequest ? 'text-warning-500' : 'text-gray-300' }}"></i>
-        </div>
-    </x-filament::card>
-
-    <x-filament::card class="p-1 rounded shadow">
-        <div class="flex items-center justify-between">
-            <div>
-                <div class="text-[8px] font-medium text-gray-600">Withdrawn</div>
-                <div class="text-sm font-semibold mt-0.5">
-                    GHS {{ number_format(\App\Models\WithdrawalRequest::where('agent_id', auth()->user()->agent->id)->where('status','approved')->sum('amount'), 2) }}
-                </div>
-                <div class="text-[8px] text-gray-500">All time</div>
-            </div>
-            <i class="fa-solid fa-circle-check w-4 h-4 text-success-500"></i>
-        </div>
-    </x-filament::card>
-</div>
-
-
-
- {{-- Withdrawal Form --}}
-@if($totalEarnings <= 0)
-    <div class="mb-6 p-6 bg-gray-50 dark:bg-gray-800 border-2 border-gray-300 dark:border-gray-600 rounded-xl text-center">
-        <svg class="w-16 h-16 text-gray-400 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-        </svg>
-        <h3 class="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-1">No Earnings Yet</h3>
-        <p class="text-sm text-gray-500">Start referring customers to earn commissions!</p>
-    </div>
-@else
-    @if($pendingRequest)
-        <div class="mb-6 p-4 bg-warning-50 dark:bg-warning-900/20 border-l-4 border-warning-500 rounded-lg">
-            <div class="flex items-start gap-3">
-                <i class="fa-solid fa-clock text-warning-600 mt-1"></i>
-                <div class="flex-1">
-                    <h3 class="font-semibold text-warning-900 dark:text-warning-100 text-sm">Pending Request</h3>
-                    <p class="text-xs text-warning-700 dark:text-warning-300 mt-1">
-                        <span class="font-bold">GHS {{ number_format($pendingRequest->amount, 2) }}</span> to
-                        <span class="font-mono">{{ $pendingRequest->mobile_number }}</span> •
-                        {{ $pendingRequest->requested_at->diffForHumans() }}
-                    </p>
+        <div class="notice-banner p-4 rounded-r-xl shadow-sm">
+            <div class="flex items-center gap-3">
+                <x-heroicon-s-information-circle class="w-5 h-5" />
+                <div>
+                    <p class="text-sm font-bold">Withdrawal Processing Schedule</p>
+                    <p class="text-xs opacity-90">Processed every <span class="font-bold underline">Friday</span>.</p>
                 </div>
             </div>
         </div>
-    @endif
 
-    <form wire:submit="submit">
-        {{ $this->form }}
+        <div class="grid md:grid-cols-3 gap-4">
+             <div class="card flex flex-col items-center text-center">
+                <div class="stats-icon mb-2 p-2 bg-emerald-100 dark:bg-emerald-900/30 rounded-full">
+                    <x-heroicon-s-wallet class="text-emerald-600 dark:text-emerald-400" />
+                </div>
+                <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Available</p>
+                <p class="text-2xl font-bold mt-1 text-emerald-600">GHS {{ number_format($availableToWithdraw, 2) }}</p>
+            </div>
+            </div>
 
-        <div class="mt-6 flex gap-3">
-            <x-filament::button
-                type="submit"
-                size="lg"
-                class="flex-1"
-                :disabled="$pendingRequest !== null"
-                wire:loading.attr="disabled"
-            >
-                @if($pendingRequest)
-                    <i class="fa-solid fa-lock mr-2"></i>
-                    Pending Request - Please Wait
-                @else
-                    <span wire:loading.remove>
-                        <i class="fa-solid fa-paper-plane mr-2"></i>
-                        Submit Withdrawal Request
-                    </span>
-                    <span wire:loading>
-                        <i class="fa-solid fa-spinner fa-spin mr-2"></i>
-                        Processing...
-                    </span>
-                @endif
-            </x-filament::button>
-        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2">
+                <x-filament::section>
+                    <x-slot name="heading">
+                        <div class="flex items-center gap-2">
+                            <x-heroicon-s-banknotes class="w-4 h-4 text-gray-500" />
+                            <span class="text-sm font-medium">Request Payout</span>
+                        </div>
+                    </x-slot>
 
-        @if($pendingRequest)
-            <p class="text-xs text-center text-gray-500 mt-3">
-                <i class="fa-solid fa-info-circle mr-1"></i>
-                You can submit a new request once admin processes your pending withdrawal
-            </p>
-        @endif
-    </form>
-@endif
+                    <form wire:submit="submit" class="space-y-6">
+                        {{ $this->form }}
 
-    {{-- Compact recent list --}}
-    <div>
-        <h3 class="text-sm font-semibold mb-2">Recent</h3>
-        @php
-            $recentRequests = \App\Models\WithdrawalRequest::where('agent_id', auth()->user()->agent->id)->orderBy('created_at','desc')->take(5)->get();
-        @endphp
+                        <x-filament::button type="submit" size="lg" class="w-full shadow-md" icon="heroicon-s-paper-airplane">
+                            Confirm & Submit
+                        </x-filament::button>
+                    </form>
+                </x-filament::section>
+            </div>
 
-        <div class="space-y-2">
-            @foreach($recentRequests as $request)
-                <div class="flex items-center justify-between p-2 rounded-md bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 text-sm">
-                    <div class="truncate">
-                        <div class="font-medium">GHS {{ number_format($request->amount,2) }}</div>
-                        <div class="text-xs text-gray-500 truncate">{{ $request->mobile_number }} • {{ $request->requested_at->format('M d') }}</div>
+            <div class="lg:col-span-1">
+                <x-filament::section heading="Recent Activity">
+                    <div class="space-y-3 mt-2">
+                        @forelse($history as $item)
+                            <div class="flex items-center justify-between p-3 rounded-lg border border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50">
+                                <div>
+                                    <p class="text-sm font-bold">GHS {{ number_format($item->amount, 2) }}</p>
+                                    <p class="text-[10px] text-gray-400">To: {{ $item->mobile_number }}</p>
+                                </div>
+                                <x-filament::badge size="sm" :color="match($item->status) { 'pending' => 'warning', 'approved' => 'success', 'rejected' => 'danger', default => 'gray' }">
+                                    {{ ucfirst($item->status) }}
+                                </x-filament::badge>
+                            </div>
+                        @empty
+                            <p class="text-xs text-center text-gray-500 py-4">No history.</p>
+                        @endforelse
                     </div>
-
-                    <x-filament::badge :color="match($request->status) { 'pending' => 'warning', 'approved' => 'success', 'rejected' => 'danger' }" />
-                </div>
-            @endforeach
+                </x-filament::section>
+            </div>
         </div>
     </div>
 </x-filament-panels::page>

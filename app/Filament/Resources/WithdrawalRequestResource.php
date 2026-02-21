@@ -10,6 +10,9 @@ use Filament\Tables\Table;
 use Filament\Schemas\Schema;
 use Filament\Notifications\Notification;
 use BackedEnum;
+use Filament\Actions\Action as ActionsAction;
+use Filament\Schemas\Components\Actions;
+use Illuminate\Notifications\Action;
 use UnitEnum;
 
 class WithdrawalRequestResource extends Resource
@@ -23,7 +26,11 @@ class WithdrawalRequestResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return $schema->schema([]);
+        return $schema->schema([
+            \Filament\Forms\Components\TextInput::make('mobile_number')->disabled(),
+            \Filament\Forms\Components\TextInput::make('amount')->prefix('GHS')->disabled(),
+            \Filament\Forms\Components\Textarea::make('notes')->placeholder('Reason for rejection or payment reference'),
+        ]);
     }
 
     public static function table(Table $table): Table
@@ -33,15 +40,14 @@ class WithdrawalRequestResource extends Resource
                 Tables\Columns\TextColumn::make('agent.user.name')
                     ->label('Agent')
                     ->searchable()
-                    ->sortable()
-                    ->description(fn (WithdrawalRequest $record): string =>
-                        $record->agent->user->mobile ?? ''
-                    ),
+                    ->sortable(),
 
                 Tables\Columns\TextColumn::make('mobile_number')
                     ->label('MoMo Number')
+                    ->description('Payout line')
                     ->copyable()
-                    ->icon('heroicon-o-phone')
+                    ->icon('heroicon-m-phone')
+                    ->weight('bold')
                     ->color('primary'),
 
                 Tables\Columns\TextColumn::make('amount')
@@ -61,48 +67,84 @@ class WithdrawalRequestResource extends Resource
                         default => 'gray',
                     }),
 
-                Tables\Columns\TextColumn::make('notes')
-                    ->label('Notes')
-                    ->placeholder('No notes')
-                    ->limit(50)
-                    ->toggleable(),
-
                 Tables\Columns\TextColumn::make('requested_at')
                     ->label('Requested')
-                    ->dateTime('d M Y, h:i A')
+                    ->dateTime()
                     ->sortable()
                     ->since(),
 
                 Tables\Columns\TextColumn::make('processed_at')
-                    ->label('Processed')
-                    ->dateTime('d M Y, h:i A')
-                    ->placeholder('Not yet')
-                    ->sortable()
+                    ->label('Processed At')
+                    ->dateTime()
+                    ->placeholder('Pending Action')
                     ->toggleable(),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('status')
-                    ->options([
-                        'pending' => 'Pending',
-                        'approved' => 'Approved',
-                        'rejected' => 'Rejected',
-                    ]),
+                    ->options(['pending' => 'Pending', 'approved' => 'Approved', 'rejected' => 'Rejected']),
             ])
             ->actions([
+                // APPROVE ACTION
+                ActionsAction::make('approve')
+                    ->label('Approve')
+                    ->icon('heroicon-m-check-circle')
+                    ->color('success')
+                    ->requiresConfirmation()
+                    ->visible(fn ($record) => $record->status === 'pending')
+                    ->action(function (WithdrawalRequest $record) {
+                        $record->update([
+                            'status' => 'approved',
+                            'processed_at' => now(),
+                        ]);
 
-                // Just remove actions for now - approve/reject from view page
+                        // Notify Agent (Blue/Info)
+                        Notification::make()
+                            ->title('Withdrawal Approved! 💸')
+                            ->body("Your request for GHS " . number_format($record->amount, 2) . " has been paid.")
+                            ->icon('heroicon-o-check-circle')
+                            ->info() // Blue color
+                            ->sendToDatabase($record->agent->user);
+
+                        Notification::make()->title('Approved & Agent Notified')->success()->send();
+                    }),
+
+                // REJECT ACTION
+              ActionsAction::make('reject')
+                    ->label('Reject')
+                    ->icon('heroicon-m-x-circle')
+                    ->color('danger')
+                    ->requiresConfirmation()
+                    ->form([
+                        \Filament\Forms\Components\Textarea::make('notes')
+                            ->label('Rejection Reason')
+                            ->required()
+                    ])
+                    ->visible(fn ($record) => $record->status === 'pending')
+                    ->action(function (WithdrawalRequest $record, array $data) {
+                        $record->update([
+                            'status' => 'rejected',
+                            'notes' => $data['notes'],
+                            'processed_at' => now(),
+                        ]);
+
+                        // Notify Agent (Blue/Info)
+                        Notification::make()
+                            ->title('Withdrawal Rejected')
+                            ->body("Your request for GHS " . number_format($record->amount, 2) . " was not approved.")
+                            ->icon('heroicon-o-x-circle')
+                            ->info() // Blue color per your request
+                            ->sendToDatabase($record->agent->user);
+
+                        Notification::make()->title('Rejected & Agent Notified')->danger()->send();
+                    }),
             ])
-            ->recordUrl(fn ($record) => route('filament.admin.resources.withdrawal-requests.view', ['record' => $record]))
-            ->bulkActions([])
-            ->defaultSort('requested_at', 'desc')
-            ->poll('30s');
+            ->defaultSort('requested_at', 'desc');
     }
 
     public static function getPages(): array
     {
         return [
             'index' => Pages\ListWithdrawalRequests::route('/'),
-            'view' => Pages\ViewWithdrawalRequest::route('/{record}'),
         ];
     }
 
@@ -112,12 +154,6 @@ class WithdrawalRequestResource extends Resource
 
     public static function getNavigationBadge(): ?string
     {
-        $count = WithdrawalRequest::where('status', 'pending')->count();
-        return $count > 0 ? (string) $count : null;
-    }
-
-    public static function getNavigationBadgeColor(): ?string
-    {
-        return 'warning';
+        return (string) WithdrawalRequest::where('status', 'pending')->count() ?: null;
     }
 }

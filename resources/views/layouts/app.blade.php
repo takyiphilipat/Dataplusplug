@@ -44,13 +44,14 @@
 
 
 
-       
+
    @if (!request()->routeIs('agent.referral'))
-   
+
     @include('ui.mainnav')
 @endif
          @include('ui.mobnav')
         @include('ui.widget')
+        @include('ui.agent-modal')
 
         <!-- Page Content -->
         <main>
@@ -66,7 +67,7 @@
         <script src="{{ asset('assets/js/navbar.js') }}"></script>
         <script src="{{ asset('assets/js/counter.js') }}"></script>
         <script src="{{ asset('assets/js/custom.js') }}"></script>
-        
+
 
 
     </body>

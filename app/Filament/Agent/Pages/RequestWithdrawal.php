@@ -3,20 +3,14 @@
 namespace App\Filament\Agent\Pages;
 
 use Filament\Pages\Page;
-use Filament\Schemas\Schema;
-use Filament\Forms;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
-use Filament\Notifications\Notification;
-use Filament\Notifications\Actions\Action as NotificationAction;
 use App\Models\Order;
 use App\Models\WithdrawalRequest;
-use App\Models\User;
 use BackedEnum;
 use Filament\Actions\Action;
-use Filament\Schemas\Components\Utilities\Set;
-use Filament\Schemas\Components\Wizard;
-use Filament\Schemas\Components\Wizard\Step;
+use Filament\Notifications\Notification;
+
 
 class RequestWithdrawal extends Page implements HasForms
 {
@@ -25,155 +19,130 @@ class RequestWithdrawal extends Page implements HasForms
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-banknotes';
     protected static ?string $navigationLabel = 'Request Withdrawal';
     protected static ?int $navigationSort = 3;
-
     protected string $view = 'filament.agent.pages.request-withdrawal';
 
     public ?array $data = [];
     public float $totalEarnings = 0;
-    public ?WithdrawalRequest $pendingRequest = null;
+    public float $pendingAmount = 0;
+    public float $availableToWithdraw = 0;
 
     public function mount(): void
     {
+        $this->refreshBalances();
+
+        // Auto-fill the MoMo number with the agent's profile mobile number
+        $this->form->fill([
+            'mobile_number' => auth()->user()->agent->mobile ?? '',
+        ]);
+    }
+
+    protected function refreshBalances(): void
+    {
         $agent = auth()->user()->agent;
+        if (!$agent) return;
 
         $this->totalEarnings = (float) Order::where('agent_id', $agent->id)
             ->where('payment_status', 'success')
             ->sum('agent_profit');
 
-        $this->pendingRequest = WithdrawalRequest::where('agent_id', $agent->id)
+        $this->pendingAmount = (float) WithdrawalRequest::where('agent_id', $agent->id)
             ->where('status', 'pending')
-            ->first();
+            ->sum('amount');
 
-        $this->form->fill();
+        $totalPaid = (float) WithdrawalRequest::where('agent_id', $agent->id)
+            ->where('status', 'approved')
+            ->sum('amount');
+
+        $this->availableToWithdraw = $this->totalEarnings - ($totalPaid + $this->pendingAmount);
+        if ($this->availableToWithdraw < 0) $this->availableToWithdraw = 0;
     }
 
-    public function form(Schema $schema): Schema
+    public function form($form)
     {
-        return $schema->schema([
-            Wizard::make([
-                Step::make('Withdrawal Information')
-                    ->description('Enter your withdrawal details')
-                    ->schema([
-                        Forms\Components\Placeholder::make('available')
-                            ->label('Available Balance')
-                            ->content(fn () => 'GHS ' . number_format($this->totalEarnings, 2))
-                            ->extraAttributes(['class' => 'text-2xl font-bold text-success-600']),
+        return $form
+            ->schema([
+                \Filament\Forms\Components\Placeholder::make('processing_notice')
+                    ->label('📌 Processing Schedule')
+                    ->content('Kindly note: All withdrawal requests are processed every Friday. Ensure your details are correct before submitting.')
+                    ->extraAttributes(['class' => 'text-sm text-amber-600 dark:text-amber-400 font-medium']),
 
-                        Forms\Components\TextInput::make('mobile_number')
-                            ->label('Mobile Money Number')
-                            ->placeholder('0241234567')
-                            ->tel()
-                            ->required()
-                            ->maxLength(10)
-                            ->minLength(10)
-                            ->regex('/^0[0-9]{9}$/')
-                            ->validationMessages([
-                                'regex' => 'Please enter a valid 10-digit mobile number starting with 0',
-                            ])
-                            ->prefix('🇬🇭'),
+                \Filament\Forms\Components\Placeholder::make('available_display')
+                    ->label('Current Available Balance')
+                    ->content(fn () => 'GHS ' . number_format($this->availableToWithdraw, 2)),
 
-                        Forms\Components\TextInput::make('amount')
-                            ->label('Withdrawal Amount')
-                            ->numeric()
-                            ->required()
-                            ->minValue(1)
-                            ->maxValue($this->totalEarnings)
-                            ->prefix('GHS')
-                            ->step(0.01)
-                            ->helperText('Maximum: GHS ' . number_format($this->totalEarnings, 2))
-                            ->suffix(
-                                Action::make('withdrawAll')
-                                    ->label('Withdraw All')
-                                    ->action(function (Set $set) {
-                                        $set('amount', $this->totalEarnings);
-                                    })
-                            ),
+                \Filament\Forms\Components\TextInput::make('mobile_number')
+                    ->label('Mobile Money Number')
+                    ->placeholder('024XXXXXXX')
+                    ->required()
+                    ->numeric() // Ensures only numbers
+                   ->length(10) // Must be exactly 10 digits
+                   
+                   ->validationMessages([
+                            'length' => 'The MoMo number must be exactly 10 digits.',
+                            'startsWith' => 'The number must start with 0.',
+                        ])
+                    ->helperText('Enter the specific number you want to receive this payment on.'),
 
-                        Forms\Components\Textarea::make('notes')
-                            ->label('Notes (Optional)')
-                            ->placeholder('Any additional information...')
-                            ->rows(3)
-                            ->maxLength(500),
-                    ]),
-
-               Step::make('Confirm')
-                    ->description('Review before submitting')
-                    ->schema([
-                        Forms\Components\Placeholder::make('summary')
-                            ->label('Summary')
-                            ->content(fn () => 'You are requesting GHS ' . number_format($this->data['amount'] ?? 0, 2)),
-                    ]),
-            ]),
-        ])->statePath('data');
+                \Filament\Forms\Components\TextInput::make('amount')
+                    ->label('Amount to Withdraw')
+                    ->numeric()
+                    ->required()
+                    ->minValue(1)
+                    ->maxValue($this->availableToWithdraw)
+                    ->prefix('GHS')
+                    ->helperText('Maximum: GHS ' . number_format($this->availableToWithdraw, 2)),
+            ])
+            ->statePath('data');
     }
 
-    public function submit(): void
-    {
-        $agent = auth()->user()->agent;
+    // app/Filament/Agent/Pages/RequestWithdrawal.php
 
-        if ($this->pendingRequest) {
-            Notification::make()
-                ->title('⏳ Pending Request Exists')
-                ->body('You already have a pending withdrawal request.')
-                ->warning()
-                ->send();
-            return;
-        }
+public function submit(): void
+{
+    $state = $this->form->getState();
+    $agent = auth()->user()->agent;
+    $this->refreshBalances();
 
-        if ($this->totalEarnings <= 0) {
-            Notification::make()
-                ->title('No Earnings')
-                ->body('You have no earnings to withdraw.')
-                ->danger()
-                ->send();
-            return;
-        }
-
-        $data = $this->form->getState();
-
-        $withdrawal = WithdrawalRequest::create([
-            'agent_id' => $agent->id,
-            'amount' => $data['amount'],
-            'mobile_number' => $data['mobile_number'],
-            'notes' => $data['notes'] ?? null,
-            'status' => 'pending',
-            'requested_at' => now(),
-        ]);
-
-        $admins = User::where('is_admin', true)->get();
-        foreach ($admins as $admin) {
-            Notification::make()
-                ->title('💰 New Withdrawal Request!')
-                ->body(
-                    auth()->user()->name . ' requests GHS ' .
-                    number_format($withdrawal->amount, 2) .
-                    ' → MoMo: ' . $data['mobile_number']
-                )
-                ->icon('heroicon-o-banknotes')
-                ->iconColor('warning')
-                ->actions([
-                    NotificationAction::make('view')
-                        ->label('View Request')
-                        ->url(route('filament.admin.resources.withdrawal-requests.index'))
-                        ->markAsRead(),
-                ])
-                ->sendToDatabase($admin);
-        }
-
-        Notification::make()
-            ->title('✅ Request Submitted!')
-            ->body('Your withdrawal request of GHS ' . number_format($withdrawal->amount, 2) . ' has been submitted.')
-            ->success()
-            ->duration(8000)
+    if ((float)$state['amount'] > $this->availableToWithdraw) {
+         \Filament\Notifications\Notification::make()
+            ->title('Insufficient Balance')
+            ->danger()
             ->send();
-
-        redirect()->route('filament.agent.pages.request-withdrawal');
+         return;
     }
 
-    public function getHeaderWidgets(): array
-    {
-        return [
-            \App\Filament\Agent\Widgets\AgentStatsOverview::class,
-        ];
-    }
+    $withdrawal = \App\Models\WithdrawalRequest::create([
+        'agent_id' => $agent->id,
+        'amount' => $state['amount'],
+        'mobile_number' => $state['mobile_number'],
+        'status' => 'pending',
+        'requested_at' => now(),
+    ]);
+
+    $admins = \App\Models\User::where('is_admin', true)->get();
+
+    // This uses the specific Filament Notification Action 
+    \Filament\Notifications\Notification::make()
+        ->title('New Withdrawal Request')
+        ->body(auth()->user()->name . " has requested GHS " . number_format($state['amount'], 2))
+        ->icon('heroicon-o-banknotes')
+        ->info() 
+        ->actions([
+            Action::make('view')
+                ->label('View Requests')
+                ->color('info')
+                ->button()
+                ->url(route('filament.admin.resources.withdrawal-requests.index'))
+                ->markAsRead(),
+        ])
+        ->sendToDatabase($admins);
+
+    \Filament\Notifications\Notification::make()
+        ->title('Withdrawal Requested Successfully')
+        ->success()
+        ->send();
+
+    $this->data['amount'] = null;
+    $this->refreshBalances();
+}
 }

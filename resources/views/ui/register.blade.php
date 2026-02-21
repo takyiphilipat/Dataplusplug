@@ -139,11 +139,11 @@
                             </div>
                         </div>
 
-                      
+
 
                             <div class="row form-group">
                                 <div class="col-md-12 mb-3 mb-md-0">
-                                    <label class="text-black" for="avatar">Upload your logo</label>
+                                    <label class="text-black" for="avatar">Upload your logo(Optional)</label>
                                     <input type="file" id="avatar" name="avatar"
                                         class="form-control @error('avatar') is-invalid @enderror"
                                         accept="image/*"
@@ -162,7 +162,7 @@
 
 
 
-                     
+
 
                         <!-- Password -->
                         <div class="row form-group">

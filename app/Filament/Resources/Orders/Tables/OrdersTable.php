@@ -14,6 +14,7 @@ use App\Models\Order;
 use Illuminate\Database\Eloquent\Builder;
 use App\Filament\Exports\OrderExporter;
 use Filament\Actions\DeleteAction;
+use Filament\Tables\Columns\SelectColumn;
 
 class OrdersTable
 {
@@ -32,6 +33,11 @@ class OrdersTable
                 TextColumn::make('product.name')
                    ->label('Package')
                     ->searchable(),
+                TextColumn::make('agent.referral_code')
+                    ->label('Agent')
+                    ->searchable()
+                    ->sortable()
+                    ->toggleable(),
 
                 TextColumn::make('price')
                     ->money()
@@ -55,33 +61,39 @@ class OrdersTable
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
 
+                SelectColumn::make('delivery_status')
+                    ->label('Delivery Status')
+                    ->options([
+                        'pending' => 'Pending',
+                        'processing' => 'Processing',
+                        'delivered' => 'Delivered',
+                        'failed' => 'Failed',
+                    ])
+                    ->sortable()
+                    ->searchable()
+                    ->afterStateUpdated(function ($record, $state) {
+                        if ($state === 'delivered') {
+                            $record->delivered_at = now();
+                        } else {
+                            $record->delivered_at = null;
+                        }
+                        $record->save();
+                    }),
 
-       BadgeColumn::make('delivery_status')
-    ->label('Delivery')
-    ->colors([
-        'warning' => 'pending',
-        'info' => 'processing',
-        'success' => 'delivered',
-        'danger' => 'failed',
-    ])
-    ->icons([
-        'heroicon-o-clock' => 'pending',
-        'heroicon-o-arrow-path' => 'processing',
-        'heroicon-o-check-circle' => 'delivered',
-        'heroicon-o-x-circle' => 'failed',
-    ])
-    ->sortable(),
-
-TextColumn::make('delivered_at')
-    ->label('Delivered At')
-    ->dateTime('d M Y, h:i A')
-    ->sortable()
-    ->placeholder('Not delivered')
-    ->toggleable(),
+                TextColumn::make('delivered_at')
+              
+                    ->label('Delivered At')
+                    ->dateTime('d M Y, h:i A')
+                    ->sortable()
+                    ->placeholder('Not delivered')
+                    ->toggleable(),
 
 
 
             ])
+
+
+
             ->filters([
                 //
             ])

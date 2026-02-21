@@ -12,7 +12,7 @@
                         <div class="phone mt-4">
                             <i class="icon-phone"></i>
                             <h4 class="mb-2">Call:</h4>
-                            <p>+1 1234 55488 55</p>
+                            <p>233247836454</p>
                         </div>
                     </div>
                 </div>
