@@ -211,7 +211,6 @@
                 Order Tracking Results
             </h2>
             <p class="results-summary">
-                Showing orders for beneficiary number:
                 <strong>{{ $beneficiaryNumber }}</strong>
             </p>
         </div>
