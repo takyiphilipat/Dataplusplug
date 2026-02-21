@@ -137,9 +137,17 @@ Route::middleware('auth')->group(function () {
 
 require __DIR__.'/auth.php';
 
+// 3. Agent-scoped routes (BEFORE the wildcard)
+Route::prefix('/{referralCode}')->where(['referralCode' => '[A-Za-z0-9_]+'])->group(function () {
+    Route::get('/contact', function ($referralCode) {
+        return view('pages.contact');
+    })->name('agent.contact');
 
+    Route::get('/search', [SearchController::class, 'index'])->name('agent.search');
+    Route::get('/search/results', [SearchController::class, 'results'])->name('agent.search.results');
+});
 
-
+// 4. Wildcard ALWAYS last — it will swallow everything above it if placed earlier
 Route::get('/{referralCode}', [AgentReferralController::class, 'show'])
     ->where('referralCode', '[A-Za-z0-9_]+')
     ->name('agent.referral');

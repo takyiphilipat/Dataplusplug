@@ -1,15 +1,26 @@
 <?php
 
+
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Order;
+use App\Models\Agent;
 
 class SearchController extends Controller
 {
     public function index()
     {
-        return view('pages.search');
+        $referralCode = session('referral_code');
+        $agent = null;
+
+        if ($referralCode) {
+            $agent = Agent::where('referral_code', $referralCode)
+                ->where('is_active', true)
+                ->first();
+        }
+
+        return view('pages.search', compact('agent', 'referralCode'));
     }
 
     public function results(Request $request)
@@ -25,6 +36,15 @@ class SearchController extends Controller
             ->latest()
             ->get();
 
-        return view('pages.search-results', compact('orders', 'beneficiaryNumber'));
+        $referralCode = session('referral_code');
+        $agent = null;
+
+        if ($referralCode) {
+            $agent = Agent::where('referral_code', $referralCode)
+                ->where('is_active', true)
+                ->first();
+        }
+
+        return view('pages.search-results', compact('orders', 'beneficiaryNumber', 'agent', 'referralCode'));
     }
 }

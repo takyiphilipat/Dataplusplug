@@ -1,11 +1,27 @@
+@php
+    $ref = session('referral_code');
+    $agent = $agent ?? null; // use shared $agent from middleware if available
+
+    // Fallback: rehydrate from session if middleware didn't share it
+    if (!$agent && $ref) {
+        $agent = \App\Models\Agent::where('referral_code', $ref)
+            ->where('is_active', true)
+            ->first();
+    }
+
+    $homeUrl    = $ref ? route('agent.referral', $ref) : route('home');
+    $contactUrl = $ref ? route('agent.contact', $ref)  : route('contact');
+    $searchUrl  = $ref ? route('agent.search', $ref)   : route('search');
+@endphp
+
 <nav class="site-nav">
   <div class="container">
     <div class="menu-bg-wrap">
       <div class="site-navigation d-flex align-items-center justify-content-between">
 
-        <a href="{{ route('home') }}" class="logo m-0 d-flex align-items-center text-decoration-none">
+        <a href="{{ $homeUrl }}" class="logo m-0 d-flex align-items-center text-decoration-none">
             <div class="logo-wrap">
-                @if(isset($agent) && $agent->user->avatar)
+                @if($agent && $agent->user->avatar)
                     <img src="{{ asset('images/avatars/' . $agent->user->avatar) }}" alt="Agent Avatar">
                 @else
                     <img src="{{ asset('assets/images/logo.png') }}" alt="vjaydataplus">
@@ -14,47 +30,57 @@
 
             <div class="greeting-stack">
                 <span id="vjay-time-msg" class="text-top"></span>
-                <span class="text-bottom">{{ $agent->referral_code ?? 'VJAYDATAPLUS' }}</span>
+                <span class="text-bottom">
+                    {{ $agent->referral_code ?? 'VJAYDATAPLUS' }}
+                </span>
             </div>
         </a>
 
         <ul class="js-clone-nav d-none d-lg-inline-block text-start site-menu float-end m-0">
-          <li class="{{ request()->routeIs('home') ? 'active' : '' }}"><a href="{{ route('home') }}">Home</a></li>
-          <li class="{{ request()->routeIs('contact') ? 'active' : '' }}"><a href="{{ route('contact') }}">Contact Us</a></li>
-         <li class="nav-item">
-    <a href="{{ route('search') }}" class="nav-link {{ request()->routeIs('search') ? 'active' : '' }}">
-        <i class="fas fa-box"></i>
-        <span>Orders</span>
-    </a>
-</li>
 
-@guest
-<li class="nav-item">
-        <a href="#" class="nav-link" onclick="event.preventDefault(); openAgentModal();">
-            <i class="fas fa-user-tie"></i>
-            <span>Be Agent</span>
-        </a>
-    </li>
-    @endguest
+          <li class="{{ request()->routeIs('home', 'agent.referral') ? 'active' : '' }}">
+            <a href="{{ $homeUrl }}">Home</a>
+          </li>
 
-    @auth
-    <li class="nav-item">
-        <a href="#" class="nav-link" onclick="event.preventDefault(); document.getElementById('mobile-logout-form').submit();">
-            <i class="fas fa-sign-out-alt"></i>
-            <span>Logout</span>
-        </a>
-        <form id="mobile-logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
-            @csrf
-        </form>
-    </li>
-    @endauth
+          <li class="{{ request()->routeIs('contact', 'agent.contact') ? 'active' : '' }}">
+            <a href="{{ $contactUrl }}">Contact Us</a>
+          </li>
+
+          <li class="nav-item">
+            <a href="{{ $searchUrl }}" class="nav-link {{ request()->routeIs('search', 'agent.search') ? 'active' : '' }}">
+                <i class="fas fa-box"></i>
+                <span>Orders</span>
+            </a>
+          </li>
+
+          @guest
+          <li class="nav-item">
+            <a href="#" class="nav-link" onclick="event.preventDefault(); openAgentModal();">
+                <i class="fas fa-user-tie"></i>
+                <span>Be Agent</span>
+            </a>
+          </li>
+          @endguest
+
+          @auth
+          <li class="nav-item">
+            <a href="#" class="nav-link" onclick="event.preventDefault(); document.getElementById('mobile-logout-form').submit();">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+            <form id="mobile-logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
+                @csrf
+            </form>
+          </li>
+          @endauth
+
         </ul>
-
 
       </div>
     </div>
   </div>
 </nav>
+
 
 <style>
 /* 1. Square Icon Styling */
@@ -134,3 +160,7 @@
     setVjayGreeting();
 })();
 </script>
+
+
+
+
