@@ -25,7 +25,7 @@ class OrderForm
                 TextInput::make('price')
                     ->required()
                     ->numeric()
-                    ->prefix('$'),
+                    ->prefix('GHS'),
                 TextInput::make('payment_status')
                     ->required()
                     ->default('pending'),

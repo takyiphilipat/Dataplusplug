@@ -40,7 +40,7 @@ class OrdersTable
                     ->toggleable(),
 
                 TextColumn::make('price')
-                    ->money()
+                    ->money('GHS')
                     ->sortable(),
                 TextColumn::make('payment_status')
                     ->searchable()
