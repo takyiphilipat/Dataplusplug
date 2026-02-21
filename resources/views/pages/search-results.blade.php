@@ -279,7 +279,7 @@
 
                         <div class="info-item">
                             <label>Price</label>
-                            <p>${{ number_format($order->price, 2) }}</p>
+                            <p>GH₵{{ number_format($order->price, 2) }}</p>
                         </div>
 
                         <div class="info-item">
