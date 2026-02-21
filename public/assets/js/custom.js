@@ -33,12 +33,7 @@
 
   // Sliders
   var tinySlider = function () {
-    var heroSlider = document.querySelectorAll('.hero-slide');
-    var propertySlider = document.querySelectorAll('.property-slider');
-    var imgPropertySlider = document.querySelectorAll('.img-property-slide');
-    var testimonialSlider = document.querySelectorAll('.testimonial-slider');
-
-    if (heroSlider.length > 0) {
+    if (document.querySelector('.hero-slide')) {
       tns({
         container: '.hero-slide',
         mode: 'carousel',
@@ -47,11 +42,12 @@
         controls: false,
         nav: false,
         autoplayButtonOutput: false,
-        controlsContainer: '#hero-nav',
+        // remove or ensure #hero-nav exists
+        // controlsContainer: '#hero-nav',
       });
     }
 
-    if (imgPropertySlider.length > 0) {
+    if (document.querySelector('.img-property-slide')) {
       tns({
         container: '.img-property-slide',
         mode: 'carousel',
@@ -65,7 +61,7 @@
       });
     }
 
-    if (propertySlider.length > 0) {
+    if (document.querySelector('.property-slider')) {
       tns({
         container: '.property-slider',
         mode: 'carousel',
@@ -83,7 +79,7 @@
       });
     }
 
-    if (testimonialSlider.length > 0) {
+    if (document.querySelector('.testimonial-slider')) {
       tns({
         container: '.testimonial-slider',
         mode: 'carousel',
@@ -103,21 +99,24 @@
   };
   tinySlider();
 
-
+  // Global modal functions
   window.openTermsModal = function () {
-  var terms = document.getElementById('termsModal');
-  terms.classList.remove('hidden');
-  terms.showModal();
-};
+    var terms = document.getElementById('termsModal');
+    if (terms) {
+      terms.classList.remove('hidden');
+      terms.showModal();
+    }
+  };
 
-window.openAgentModal = function () {
-  var agent = document.getElementById('agentModal');
-  agent.classList.remove('hidden');
-  agent.showModal();
-};
+  window.openAgentModal = function () {
+    var agent = document.getElementById('agentModal');
+    if (agent) {
+      agent.classList.remove('hidden');
+      agent.showModal();
+    }
+  };
 
-
-  // Allow clicking backdrop to close + remove from DOM
+  // Backdrop click closes + hide with CSS
   document.querySelectorAll('#agentModal, #termsModal').forEach(function (dialog) {
     dialog.addEventListener('click', function (e) {
       var rect = dialog.getBoundingClientRect();
@@ -128,11 +127,9 @@ window.openAgentModal = function () {
       if (clickedOutside) dialog.close();
     });
 
-   // Hide dialog with CSS when closed
-dialog.addEventListener('close', function () {
-  dialog.classList.add('hidden');
-});
-
-});
+    dialog.addEventListener('close', function () {
+      dialog.classList.add('hidden');
+    });
+  });
 
 })();

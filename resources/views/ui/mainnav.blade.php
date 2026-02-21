@@ -86,7 +86,7 @@
 
 /* 3. BIG Text Styling */
 .text-top {
-    color: #f7c744 !important;
+    color: #ffffff !important;
     font-weight: 900;
     font-size: 0.8rem;         /* Slightly smaller for the "Morning/Afternoon" */
     text-transform: uppercase;
@@ -94,7 +94,7 @@
 }
 
 .text-bottom {
-    color: #000000 !important;
+    color: #ffffff !important;
     font-weight: 900;
     font-size: 1.4rem;         /* BIG Name/Referral Code */
     text-transform: uppercase;

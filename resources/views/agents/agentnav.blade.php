@@ -78,7 +78,7 @@
 
 /* BIG Greeting (Top Line) */
 .text-top {
-    color: #000000 !important;
+    color: #ffffff!important;
     font-weight: 800;
     font-size: 1.2rem;
     text-transform: uppercase;
@@ -87,7 +87,7 @@
 
 /* BIG Name/Referral (Bottom Line) */
 .text-bottom {
-    color: #000000 !important;
+    color: #ffffff !important;
     font-weight: 900;
     font-size: 1.4rem; /* Even bigger for the name */
     text-transform: uppercase;
