@@ -1,8 +1,7 @@
 @php
     $ref = session('referral_code');
-    $agent = $agent ?? null; // use shared $agent from middleware if available
+    $agent = $agent ?? null;
 
-    // Fallback: rehydrate from session if middleware didn't share it
     if (!$agent && $ref) {
         $agent = \App\Models\Agent::where('referral_code', $ref)
             ->where('is_active', true)
@@ -19,6 +18,7 @@
     <div class="menu-bg-wrap">
       <div class="site-navigation d-flex align-items-center justify-content-between">
 
+        {{-- LOGO + GREETING --}}
         <a href="{{ $homeUrl }}" class="logo m-0 d-flex align-items-center text-decoration-none">
             <div class="logo-wrap">
                 @if($agent && $agent->user->avatar)
@@ -36,7 +36,8 @@
             </div>
         </a>
 
-        <ul class="js-clone-nav d-none d-lg-inline-block text-start site-menu float-end m-0">
+        {{-- DESKTOP MENU ONLY - no hamburger --}}
+        <ul class="d-none d-lg-inline-block text-start site-menu float-end m-0 list-unstyled d-flex align-items-center gap-3">
 
           <li class="{{ request()->routeIs('home', 'agent.referral') ? 'active' : '' }}">
             <a href="{{ $homeUrl }}">Home</a>
@@ -46,35 +47,33 @@
             <a href="{{ $contactUrl }}">Contact Us</a>
           </li>
 
-          <li class="nav-item">
-            <a href="{{ $searchUrl }}" class="nav-link {{ request()->routeIs('search', 'agent.search') ? 'active' : '' }}">
-                <i class="fas fa-box"></i>
-                <span>Orders</span>
+          <li class="{{ request()->routeIs('search', 'agent.search') ? 'active' : '' }}">
+            <a href="{{ $searchUrl }}">
+                <i class="fas fa-box me-1"></i>Orders
             </a>
           </li>
 
           @guest
-          <li class="nav-item">
-            <a href="#" class="nav-link" onclick="event.preventDefault(); openAgentModal();">
-                <i class="fas fa-user-tie"></i>
-                <span>Be Agent</span>
+          <li>
+            <a href="#" onclick="event.preventDefault(); openAgentModal();">
+                <i class="fas fa-user-tie me-1"></i>Be Agent
             </a>
           </li>
           @endguest
 
           @auth
-          <li class="nav-item">
-            <a href="#" class="nav-link" onclick="event.preventDefault(); document.getElementById('mobile-logout-form').submit();">
-                <i class="fas fa-sign-out-alt"></i>
-                <span>Logout</span>
+          <li>
+            <a href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                <i class="fas fa-sign-out-alt me-1"></i>Logout
             </a>
-            <form id="mobile-logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
+            <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display:none;">
                 @csrf
             </form>
           </li>
           @endauth
 
         </ul>
+        {{-- NO hamburger button at all --}}
 
       </div>
     </div>

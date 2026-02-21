@@ -1,5 +1,5 @@
 <x-app-layout>
-    @include('agents.agentnav')
+   
     @include('ui.hero')
     @include('ui.icons')
     @include('agents.product')
