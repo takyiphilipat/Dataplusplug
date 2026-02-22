@@ -116,8 +116,39 @@
     }
   };
 
+
+    window.openServiceModal = function () {
+    var agent = document.getElementById('serviceModal');
+    if (agent) {
+      agent.classList.remove('hidden');
+      agent.showModal();
+    }
+  };
+
+
+  window.openAboutModal = function () {
+    var agent = document.getElementById('aboutModal');
+    if (agent) {
+      agent.classList.remove('hidden');
+      agent.showModal();
+    }
+  };
+
+
+
+ window.openPrivacyModal = function () {
+    var agent = document.getElementById('privacyModal');
+    if (agent) {
+      agent.classList.remove('hidden');
+      agent.showModal();
+    }
+  };
+
+
+
+
   // Backdrop click closes + hide with CSS
-  document.querySelectorAll('#agentModal, #termsModal').forEach(function (dialog) {
+  document.querySelectorAll('#agentModal, #termsModal, #serviceModal, #aboutModal, #privacyModal').forEach(function (dialog) {
     dialog.addEventListener('click', function (e) {
       var rect = dialog.getBoundingClientRect();
       var clickedOutside = (

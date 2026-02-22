@@ -98,6 +98,12 @@
 </dialog>
 
 
+
+
+
+
+
+
 <!-- ===== TERMS & CONDITIONS MODAL ===== -->
 <dialog id="termsModal" class="am-backdrop hidden">
   <div class="am-box am-box--terms">
@@ -144,6 +150,142 @@
 
   </div>
 </dialog>
+
+<dialog id="serviceModal" class="am-backdrop hidden">
+  <div class="am-box am-box--terms">
+
+   <form method="dialog">
+      <button class="am-close" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </form>
+
+    <div class="am-header">
+      <div class="am-icon-ring am-icon-ring--sm">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      </div>
+      <h2 class="am-title am-title--sm">Terms of Service</h2>
+    </div>
+
+    <div class="am-terms-body">
+
+          <ol>
+            <li>By placing an order with our website, you acknowledge that you have read and agree to these Terms of Service.</li>
+            <li>We reserve the right to change these Terms of Service without notice. Please regularly check this page for updates.</li>
+            <li>You agree to use our website in compliance with the qualifications and agreements outlined in sections 7 and 8 of these Terms of Service.</li>
+            <li>Our rates are subject to change at any time in accordance with our Telcos Policy or Supplier Agreement. We will notify you of any rate changes through our website or other means.</li>
+            <li>We strive to deliver services promptly, but delivery times are estimates only and not guaranteed. Estimated delivery times are 0–24 hours. After 24 hours, you may be eligible for a refund, excluding cases of network difficulties.</li>
+            <li>Refunds will not be issued for orders that do not meet our qualification requirements.</li>
+            <li>To avoid issues, please:
+              <ol type="i">
+                <li>Place orders for services in the correct category (e.g., MTN in the MTN column, not in Airtel/Tigo column, and vice versa).</li>
+                <li>Ensure the phone number is correct and complete.</li>
+              </ol>
+            </li>
+            <li>Meet the 3 core qualifications for Afa minutes orders as outlined on our WhatsApp page before placing; otherwise, refunds for unqualified orders will be handled on merit.</li>
+          </ol>
+          <p class="mb-0"><em>Best Regards,<br/>Team VJAYDATA PLUS.</em></p>
+        </div>
+
+    <form method="dialog" class="am-actions">
+      <button class="am-btn-proceed" style="width:100%;">Got it — Close</button>
+    </form>
+
+  </div>
+</dialog>
+
+
+<dialog id="aboutModal" class="am-backdrop hidden">
+  <div class="am-box am-box--terms">
+
+   <form method="dialog">
+      <button class="am-close" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </form>
+
+    <div class="am-header">
+      <div class="am-icon-ring am-icon-ring--sm">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      </div>
+      <h2 class="am-title am-title--sm">ABOUT US</h2>
+    </div>
+
+    <div class="am-terms-body">
+      <p><strong>VJAYDATAPLUS</strong> provides affordable, reliable data bundles across MTN, AirtelTigo, and Telecel. We focus on speed, transparency, and a smooth purchase experience—so you can fund once and manage everything from your dashboard.</p>
+    <p>Our promise is simple: fair pricing, clear status updates, and responsive support. Whether you’re topping up for personal use or managing multiple lines, VJAYDATAPLUS helps you stay connected—with ease.</p>
+       <p class="mb-0"><em>Team VJAYDATAPLUS.</em></p>
+    </div>
+
+    <form method="dialog" class="am-actions">
+      <button class="am-btn-proceed" style="width:100%;">Got it — Close</button>
+    </form>
+
+  </div>
+</dialog>
+
+<dialog id="privacyModal" class="am-backdrop hidden">
+  <div class="am-box am-box--terms">
+
+   <form method="dialog">
+      <button class="am-close" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </form>
+
+    <div class="am-header">
+      <div class="am-icon-ring am-icon-ring--sm">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      </div>
+      <h2 class="am-title am-title--sm">Privacy Policy</h2>
+    </div>
+
+    <div class="am-terms-body">
+       <p>Welcome to our website. This Privacy Policy describes how we collect, use, disclose, and protect your personal information. By using our services, you agree to the terms outlined in this policy.</p>
+
+          <h6 class="fw-bold mt-3 text-dark">Information We Collect</h6>
+          <p><strong>Personal Information:</strong> We may collect personal information, such as your name, email address, and payment details, when you use our services.</p>
+          <p><strong>Usage Data:</strong> We automatically collect information about how you interact with our website and services, including your IP address, browser type, and pages visited.</p>
+
+          <h6 class="fw-bold mt-3 text-dark">How We Use Your Information</h6>
+          <p><strong>Service Delivery:</strong> We use your personal information to deliver the services you've requested, including processing orders and providing customer support.</p>
+          <p><strong>Communications:</strong> We may contact you with important service-related announcements, newsletters, and promotional offers based on your preferences.</p>
+
+          <h6 class="fw-bold mt-3 text-dark">Data Security</h6>
+          <p>We implement industry-standard security measures to protect your personal information from unauthorized access, disclosure, alteration, and destruction.</p>
+
+          <h6 class="fw-bold mt-3 text-dark">Information Sharing</h6>
+          <p>We do not sell, trade, or otherwise transfer your personal information to third parties without your consent, except as required by law.</p>
+
+          <h6 class="fw-bold mt-3 text-dark">Cookies and Tracking Technologies</h6>
+          <p>We use cookies and similar tracking technologies to enhance your experience, gather usage information, and improve our services.</p>
+
+          <h6 class="fw-bold mt-3 text-dark">Updates</h6>
+          <p>We reserve the right to update this Privacy Policy at any time. We'll notify you of any significant changes through the contact information you provide.</p>
+
+          <h6 class="fw-bold mt-3 text-dark">Contact Us</h6>
+          <p>If you have any questions or concerns about this Privacy Policy, please contact us at our panel support.</p>
+
+          <p class="mb-0"><em>Team VJAYDATAPLUS.</em></p>
+    </div>
+
+    <form method="dialog" class="am-actions">
+      <button class="am-btn-proceed" style="width:100%;">Got it — Close</button>
+    </form>
+
+  </div>
+</dialog>
+
+
 
 
 <!-- ===== STYLES ===== -->
