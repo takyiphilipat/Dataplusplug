@@ -79,14 +79,14 @@ class AgentStatsOverview extends BaseWidget
                 ->color('info'),
 
 
-            
+
             // Optional: Add a 6th stat for Total Earnings (Profit) with a chart
             Stat::make('Total Earnings', 'GHS ' . number_format($totalEarnings, 2))
                 ->description('Total profit from orders')
                 ->descriptionIcon('heroicon-o-currency-dollar')
                 ->chart($last7DaysEarnings)
                 ->color('primary'),
-                7
+                
 
             // ROW 2: Financials
             Stat::make('Available to Withdraw', 'GHS ' . number_format($availableToWithdraw, 2))
