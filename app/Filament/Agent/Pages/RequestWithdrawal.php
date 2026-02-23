@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Models\WithdrawalRequest;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 
 
@@ -83,6 +84,17 @@ class RequestWithdrawal extends Page implements HasForms
                         ])
                     ->helperText('Enter the specific number you want to receive this payment on.'),
 
+             Textarea::make('notes')
+                ->label('Your Network to recieve payment')
+                ->placeholder('e.g. MTN, Vodafone, AirtelTigo')
+                ->rows(3)
+                ->maxLength(255)
+                ->columnSpanFull(),
+
+                     
+
+
+
                 \Filament\Forms\Components\TextInput::make('amount')
                     ->label('Amount to Withdraw')
                     ->numeric()
@@ -93,6 +105,9 @@ class RequestWithdrawal extends Page implements HasForms
                     ->helperText('Maximum: GHS ' . number_format($this->availableToWithdraw, 2)),
             ])
             ->statePath('data');
+
+
+          
     }
 
     // app/Filament/Agent/Pages/RequestWithdrawal.php
@@ -116,6 +131,7 @@ public function submit(): void
         'amount' => $state['amount'],
         'mobile_number' => $state['mobile_number'],
         'status' => 'pending',
+        'notes' => $state['notes'] ?? null,
         'requested_at' => now(),
     ]);
 

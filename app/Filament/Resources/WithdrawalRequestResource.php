@@ -42,6 +42,14 @@ class WithdrawalRequestResource extends Resource
                     ->searchable()
                     ->sortable(),
 
+                   Tables\Columns\TextColumn::make('amount')
+                ->label('Amount')
+                ->money('GHS')
+                ->description(fn ($record) => $record->notes) // This puts notes in small text under the amount
+                ->sortable()
+                ->weight('bold')
+                 ->color('success'),
+
                 Tables\Columns\TextColumn::make('mobile_number')
                     ->label('MoMo Number')
                     ->description('Payout line')
@@ -50,16 +58,10 @@ class WithdrawalRequestResource extends Resource
                     ->weight('bold')
                     ->color('primary'),
 
-                Tables\Columns\TextColumn::make('amount')
-                    ->label('Amount')
-                    ->money('GHS')
-                    ->sortable()
-                    ->weight('bold')
-                    ->color('success'),
-
                 Tables\Columns\TextColumn::make('status')
                     ->label('Status')
                     ->badge()
+                    ->searchable()
                     ->color(fn (string $state): string => match($state) {
                         'pending' => 'warning',
                         'approved' => 'success',

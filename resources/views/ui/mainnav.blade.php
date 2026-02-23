@@ -55,7 +55,7 @@
 
           @guest
           <li>
-            <a href="#" onclick="event.preventDefault(); openAgentModal();">
+            <a href="{{ route('login') }}">
                 <i class="fas fa-user-tie me-1"></i>Be Agent
             </a>
           </li>

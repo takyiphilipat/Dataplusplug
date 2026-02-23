@@ -117,7 +117,7 @@
                             <div class="col-md-12 text-center">
                                 <p class="mb-0">
                                     Don't have an account?
-                                    <a href="{{ route('register') }}" class="text-primary font-weight-bold">
+                                    <a href="#" onclick="event.preventDefault(); openAgentModal();" class="text-primary font-weight-bold">
                                         Create Account
                                     </a>
                                 </p>

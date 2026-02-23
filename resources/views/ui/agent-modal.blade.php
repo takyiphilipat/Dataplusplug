@@ -89,7 +89,7 @@
      <!-- Actions -->
     <form method="dialog" class="am-actions">
       <button class="am-btn-close">Close</button>
-      <a href="{{ route('login') }}" class="am-btn-proceed">
+      <a href="{{ route('register') }}" class="am-btn-proceed">
         Proceed &rarr;
       </a>
     </form>

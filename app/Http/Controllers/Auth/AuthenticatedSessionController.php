@@ -32,9 +32,9 @@ class AuthenticatedSessionController extends Controller
 
         // Redirect based on user type
         if ($user->is_admin) {
-            return redirect()->intended(route('filament.admin.pages.dashboard'));
+            return redirect()->intended(route('profile.edit'));
         } elseif ($user->is_agent) {
-            return redirect()->intended(route('filament.agent.pages.dashboard'));
+            return redirect()->intended(route('profile.edit'));
         }
 
         // Regular users go to home

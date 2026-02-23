@@ -31,34 +31,47 @@ class ProfileController extends Controller
 public function update(ProfileUpdateRequest $request): RedirectResponse
 {
     $user = $request->user();
-    $user->fill($request->validated());
+    $validated = $request->validated();
 
+    // 1. Handle File Upload
     if ($request->hasFile('avatar')) {
         $file = $request->file('avatar');
-        $filename = Str::random(20) . '.' . $file->getClientOriginalExtension();
 
-        $destination = public_path('images/avatars');
-        if (! File::exists($destination)) {
-            File::makeDirectory($destination, 0755, true);
+        // Generate a unique filename
+        $filename = Str::random(20) . '.' . $file->getClientOriginalExtension();
+        $destinationPath = public_path('images/avatars');
+
+        // Create directory if it doesn't exist
+        if (!File::exists($destinationPath)) {
+            File::makeDirectory($destinationPath, 0755, true);
         }
 
-        // delete old avatar
+        // 2. Delete the OLD avatar file if it exists
         if ($user->avatar) {
-            $old = public_path('images/avatars/' . $user->avatar);
-            if (File::exists($old)) {
-                File::delete($old);
+            $oldFilePath = $destinationPath . '/' . $user->avatar;
+            if (File::exists($oldFilePath)) {
+                File::delete($oldFilePath);
             }
         }
 
-        $file->move($destination, $filename);
+        // 3. Move the new file and update the model attribute
+        $file->move($destinationPath, $filename);
         $user->avatar = $filename;
     }
 
-    if ($user->isDirty('email')) {
-        $user->email_verified_at = null;
-    }
+    // 4. Update other fields (excluding avatar which we handled manually)
+    unset($validated['avatar']);
+    $user->fill($validated);
 
+    // 5. Save everything
     $user->save();
+
+    // 6. Sync referral code (Agent logic)
+    if ($user->agent) {
+        $user->agent->update([
+            'referral_code' => $user->name,
+        ]);
+    }
 
     return Redirect::route('profile.edit')->with('status', 'profile-updated');
 }
@@ -67,21 +80,30 @@ public function update(ProfileUpdateRequest $request): RedirectResponse
     /**
      * Delete the user's account.
      */
-    public function destroy(Request $request): RedirectResponse
-    {
-        $request->validateWithBag('userDeletion', [
-            'password' => ['required', 'current_password'],
-        ]);
 
-        $user = $request->user();
+public function destroy(Request $request): RedirectResponse
+{
+    $request->validateWithBag('userDeletion', [
+        'password' => ['required', 'current_password'],
+    ]);
 
-        Auth::logout();
+    $user = $request->user();
 
-        $user->delete();
-
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-
-        return Redirect::to('/');
+    // Delete avatar file if exists
+    if ($user->avatar) {
+        $old = public_path('images/avatars/' . $user->avatar);
+        if (File::exists($old)) {
+            File::delete($old);
+        }
     }
+
+    Auth::logout();
+    $user->delete();
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+
+    return Redirect::to('/');
+}
+
+
 }

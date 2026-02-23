@@ -23,8 +23,7 @@
     </a>
 
     @guest
-     <a href="#"
-   onclick="event.preventDefault(); openAgentModal();"
+     <a href="{{ route('login') }}"
    class="nav-item {{ request()->routeIs('login') ? 'active' : '' }}">
    <i class="fas fa-user-tie"></i>
    <span>Be Agent</span>
