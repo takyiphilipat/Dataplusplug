@@ -86,7 +86,7 @@ class AgentStatsOverview extends BaseWidget
                 ->descriptionIcon('heroicon-o-currency-dollar')
                 ->chart($last7DaysEarnings)
                 ->color('primary'),
-                
+                7
 
             // ROW 2: Financials
             Stat::make('Available to Withdraw', 'GHS ' . number_format($availableToWithdraw, 2))

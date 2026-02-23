@@ -84,7 +84,7 @@ if ($request->hasFile('avatar')) {
 }
 
 
-  
+
 
 
 
@@ -113,7 +113,7 @@ if ($request->hasFile('avatar')) {
                 'referral_code' => $user->name,
             ]);
 
-            
+
 
             DB::commit();
 
@@ -122,12 +122,12 @@ if ($request->hasFile('avatar')) {
             Auth::login($user);
 
             // Redirect to agent dashboard
-            return redirect()->route('filament.agent.pages.dashboard')
+            return redirect()->route('profile.edit')
                 ->with('success', 'Welcome! Your agent account has been created. Your referral code is: ' . $agent->referral_code);
 
         } catch (\Exception $e) {
             DB::rollBack();
-            
+
             return redirect()->back()
                 ->with('error', 'Registration failed. Please try again.')
                 ->withInput();
