@@ -59,7 +59,7 @@ class ProductForm
                     ->unique(ignoreRecord: true)
                     ->disabled()
                     ->dehydrated()
-                    ->helperText('Auto-generated from category + product name'),
+                    ->helperText('Auto-generated'),
 
                 // Price
                 TextInput::make('price')

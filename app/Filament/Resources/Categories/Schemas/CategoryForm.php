@@ -31,7 +31,7 @@ class CategoryForm
                     ->unique(ignoreRecord: true)
                     ->disabled()
                     ->dehydrated()
-                    ->helperText('Auto-generated from category name'),
+                    ->helperText('Auto-generated'),
 
 
 

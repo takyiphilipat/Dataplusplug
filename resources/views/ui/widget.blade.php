@@ -31,21 +31,31 @@
 
     @endguest
 
-    @auth
-        <a href="{{ route('search') }}"
-           class="nav-item"
-           onclick="event.preventDefault(); document.getElementById('mobile-logout-form').submit();">
-            <i class="fas fa-sign-out-alt"></i>
-            <span>Logout</span>
-        </a>
+   @auth
+<a href="{{ route('profile.edit') }}"
+   class="nav-item {{ request()->routeIs('profile.edit') ? 'active' : '' }}">
+    @if(Auth::user()->avatar)
+        <img src="{{ asset('images/avatars/' . Auth::user()->avatar) }}"
+             style="width:24px;height:24px;border-radius:50%;object-fit:cover;border:2px solid #3b82f6;">
+    @else
+        <div style="width:24px;height:24px;border-radius:50%;background:#3b82f6;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;">
+            {{ strtoupper(substr(Auth::user()->first_name ?? Auth::user()->name, 0, 1)) }}
+        </div>
+    @endif
+    <span>Account</span>
+</a>
 
-        <form id="mobile-logout-form"
-              action="{{ route('logout') }}"
-              method="POST"
-              style="display: none;">
-            @csrf
-        </form>
-    @endauth
+<a href="#"
+   class="nav-item"
+   onclick="event.preventDefault(); document.getElementById('mobile-logout-form').submit();">
+    <i class="fas fa-sign-out-alt"></i>
+    <span>Logout</span>
+</a>
+
+<form id="mobile-logout-form" action="{{ route('logout') }}" method="POST" style="display:none;">
+    @csrf
+</form>
+@endauth
 
 </nav>
 

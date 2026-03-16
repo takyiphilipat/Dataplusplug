@@ -8,15 +8,17 @@ use App\Http\Controllers\PaystackWebhookController;
 use App\Http\Controllers\AgentReferralController;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Artisan;
+use App\Http\Controllers\ComplaintController;
+use App\Models\Category;
 
 use App\Http\Controllers\SearchController;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 
-
 Route::get('/contact', function () {
-    return view('pages.contact');
+    $categories = Category::orderBy('name')->get();
+    return view('pages.contact', compact('categories'));
 })->name('contact');
 
 
@@ -33,6 +35,17 @@ Route::get('/payment/callback', [OrdersController::class, 'handlePaymentCallback
 // Paystack webhook (for payment notifications)
 // This route is excluded from CSRF verification
 Route::post('/webhook/paystack', [PaystackWebhookController::class, 'handle'])->name('webhook.paystack');
+
+
+
+//complaints
+Route::get('/complaints/products/{category}', [ComplaintController::class, 'productsByCategory'])
+    ->name('complaints.products');
+
+// Store complaint
+Route::post('/complaints', [ComplaintController::class, 'store'])
+    ->name('complaints.store');
+
 
 
 ///TO BE CLEARED AFTER TESTING
@@ -56,78 +69,39 @@ Route::get('/clear-cache-987654', function () {
 
 //test route for dashboard
 
+
 Route::get('/test-balance', function () {
-    try {
-        $apiKey = env('X_API_KEY');
+    $response = Http::withHeaders([
+        'X-API-KEY' => env('DATABOSS_API_KEY'),
+        'Accept' => 'application/json',
+        'Content-Type' => 'application/json',
+        'User-Agent' => 'DataBossHub-API-Client/1.0',
+    ])->timeout(30)->get(env('DATABOSS_API_URL') . '/balance');
 
-        if (!$apiKey) {
-            return response()->json([
-                'error' => 'API key not configured',
-                'hint' => 'Check your .env file for X_API_KEY'
-            ], 500);
-        }
-
-        $response = Http::timeout(30)
-            ->withHeaders([
-                'X-API-KEY' => $apiKey,
-                'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-                'Accept' => 'application/json',
-            ])
-            ->get('https://www.databosshub.org/api/v1/balance');
-
-        // Handle different status codes based on the API docs
-        return match ($response->status()) {
-            200 => response()->json([
-                'success' => true,
-                'data' => $response->json()
-            ]),
-
-            401 => response()->json([
-                'error' => 'Unauthorized',
-                'message' => 'Invalid or missing API key',
-                'hint' => 'Check your X_API_KEY in .env'
-            ], 401),
-
-            403 => response()->json([
-                'error' => 'Forbidden',
-                'message' => 'Account inactive or insufficient permissions',
-                'response' => $response->body()
-            ], 403),
-
-            429 => response()->json([
-                'error' => 'Too Many Requests',
-                'message' => 'Rate limit exceeded',
-                'hint' => 'Wait a few minutes and try again'
-            ], 429),
-
-            500 => response()->json([
-                'error' => 'Server Error',
-                'message' => 'API server error',
-                'response' => $response->body()
-            ], 500),
-
-            default => response()->json([
-                'status_code' => $response->status(),
-                'body' => $response->body(),
-                'json' => $response->json()
-            ], $response->status())
-        };
-
-    } catch (\Illuminate\Http\Client\ConnectionException $e) {
-        return response()->json([
-            'error' => 'Connection timeout',
-            'message' => $e->getMessage(),
-            'hint' => 'The API took too long to respond'
-        ], 504);
-
-    } catch (\Exception $e) {
-        return response()->json([
-            'error' => 'Request failed',
-            'message' => $e->getMessage(),
-            'trace' => config('app.debug') ? $e->getTraceAsString() : null
-        ], 500);
-    }
+    dd($response->status(), $response->json(), $response->body());
 });
+
+
+Route::get('/test-order', function () {
+    $response = Http::withHeaders([
+        'X-API-KEY' => env('DATABOSS_API_KEY'),
+        'Accept' => 'application/json',
+        'Content-Type' => 'application/json',
+        'User-Agent' => 'DataBossHub-API-Client/1.0',
+    ])->timeout(30)->post(env('DATABOSS_API_URL') . '/order', [
+        "network" => "MTN",
+        "data_plan" => "1GB",
+        "beneficiary" => "0536561287"
+    ]);
+
+    dd($response->status(), $response->json(), $response->body());
+});
+
+
+
+
+
+
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

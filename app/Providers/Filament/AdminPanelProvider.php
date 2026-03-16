@@ -10,21 +10,16 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
-use Filament\Widgets\AccountWidget;
-use Filament\Widgets\FilamentInfoWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
-
 use App\Filament\Widgets\StatsOverview;
 use App\Filament\Widgets\ProductsChart;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Support\HtmlString;
-
-
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -36,85 +31,50 @@ class AdminPanelProvider extends PanelProvider
             ->sidebarWidth('228px')
             ->sidebarFullyCollapsibleOnDesktop(true)
             ->path('admin')
-            ->login()
-       ->brandName(fn () => new HtmlString('<span class="sr-only"></span>'))
-
+                       // shows /admin/login, redirects here if unauthenticated
+            ->brandName(fn () => new HtmlString('<span class="sr-only"></span>'))
             ->colors([
                 'primary' => Color::Blue,
             ])
-
-
             ->renderHook(
-            PanelsRenderHook::TOPBAR_START,
-            fn () => new HtmlString('
-                <div class="flex items-center ml-4">
-                    <span class="text-sm font-medium text-gray-500">Welcome, </span>
-                    <span class="ml-1 text-sm font-bold text-blue-600 dark:text-blue-400 uppercase tracking-tight">
-                        ' . auth()->user()?->name . '
-                    </span>
-                </div>
-            '),
-        )
-
-        // 2. Customize the Nav Colors (CSS)
-        ->renderHook(
-            PanelsRenderHook::HEAD_END,
-            fn () => new HtmlString('
-                <style>
-                    /* Navbar Background & Border */
-                    .fi-topbar {
-                        background-color: rgba(239, 246, 255, 0.6) !important; /* Very light Blue */
-                        backdrop-filter: blur(12px);
-                        border-bottom: 2px solid #3b82f6 !important; /* Blue-500 */
-                    }
-
-                    /* Dark Mode Adjustments */
-                    .dark .fi-topbar {
-                        background-color: rgba(30, 41, 59, 0.7) !important; /* Darker Slate/Blue */
-                        border-bottom: 2px solid #2563eb !important; /* Blue-600 */
-                    }
-
-                    /* Make the Bell Icon and Search stand out */
-                    .fi-topbar-item-button {
-                        color: #1e40af !important; /* Deep Blue */
-                    }
-                    
-                    .dark .fi-topbar-item-button {
-                        color: #93c5fd !important; /* Light Blue */
-                    }
-                </style>
-            ')
-        )
-
-
-
-
-
+                PanelsRenderHook::TOPBAR_START,
+                fn () => new HtmlString('
+                    <div class="flex items-center ml-4">
+                        <span class="text-sm font-medium text-gray-500">Welcome, </span>
+                        <span class="ml-1 text-sm font-bold text-blue-600 dark:text-blue-400 uppercase tracking-tight">
+                            ' . auth()->user()?->name . '
+                        </span>
+                    </div>
+                '),
+            )
+            ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                fn () => new HtmlString('
+                    <style>
+                        .fi-topbar {
+                            background-color: rgba(239, 246, 255, 0.6) !important;
+                            backdrop-filter: blur(12px);
+                            border-bottom: 2px solid #3b82f6 !important;
+                        }
+                        .dark .fi-topbar {
+                            background-color: rgba(30, 41, 59, 0.7) !important;
+                            border-bottom: 2px solid #2563eb !important;
+                        }
+                        .fi-topbar-item-button { color: #1e40af !important; }
+                        .dark .fi-topbar-item-button { color: #93c5fd !important; }
+                    </style>
+                ')
+            )
             ->databaseNotifications()
-                
-
-
-         
-
-
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
-
-          ->pages([
+            ->pages([
                 Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
-                 StatsOverview::class,       // Stats cards - first
-                ProductsChart::class,        // Chart - second
-
+                StatsOverview::class,
+                ProductsChart::class,
             ])
-
-            
-
-
-
-
-
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
@@ -127,10 +87,8 @@ class AdminPanelProvider extends PanelProvider
                 DispatchServingFilamentEvent::class,
             ])
             ->authMiddleware([
-                Authenticate::class,
+                Authenticate::class,   // redirects to /admin/login if not logged in
             ])
             ->authGuard('web');
-
-
     }
 }

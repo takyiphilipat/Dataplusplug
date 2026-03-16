@@ -491,15 +491,28 @@
 
             <hr class="sidebar-divider" style="margin-top:.75rem">
 
-            <a href="{{ route('filament.agent.pages.dashboard') }}" class="dashboard-btn">
-                <svg viewBox="0 0 24 24" stroke-width="2.5">
-                    <rect x="3" y="3" width="7" height="7" rx="1"/>
-                    <rect x="14" y="3" width="7" height="7" rx="1"/>
-                    <rect x="14" y="14" width="7" height="7" rx="1"/>
-                    <rect x="3" y="14" width="7" height="7" rx="1"/>
-                </svg>
-                Go to Agent Dashboard
-            </a>
+
+@if(Auth::user()->is_admin)
+    <a href="{{ route('filament.admin.pages.dashboard') }}" class="dashboard-btn">
+        <svg viewBox="0 0 24 24" stroke-width="2.5">
+                <rect x="3" y="3" width="7" height="7" rx="1"/>
+                <rect x="14" y="3" width="7" height="7" rx="1"/>
+                <rect x="14" y="14" width="7" height="7" rx="1"/>
+                <rect x="3" y="14" width="7" height="7" rx="1"/>
+            </svg>
+            Go to Admin Dashboard
+        </a>
+    @elseif(Auth::user()->is_agent)
+        <a href="{{ route('filament.agent.pages.dashboard') }}" class="dashboard-btn">
+            <svg viewBox="0 0 24 24" stroke-width="2.5">
+                <rect x="3" y="3" width="7" height="7" rx="1"/>
+                <rect x="14" y="3" width="7" height="7" rx="1"/>
+                <rect x="14" y="14" width="7" height="7" rx="1"/>
+                <rect x="3" y="14" width="7" height="7" rx="1"/>
+            </svg>
+            Go to Agent Dashboard
+        </a>
+    @endif
         </aside>
 
         {{-- ════════════════════════════════════

@@ -13,8 +13,8 @@
     $searchUrl  = $ref ? route('agent.search', $ref)   : route('search');
 @endphp
 
-<nav class="site-nav">
-  <div class="container">
+<nav class="site-nav" style="position: fixed; top: 0; left: 0; width: 100%; z-index: 1000">
+  <div class="container ">
     <div class="menu-bg-wrap">
       <div class="site-navigation d-flex align-items-center justify-content-between">
 
@@ -52,25 +52,37 @@
                 <i class="fas fa-box me-1"></i>Orders
             </a>
           </li>
-
-          @guest
-          <li>
-            <a href="{{ route('login') }}">
-                <i class="fas fa-user-tie me-1"></i>Be Agent
-            </a>
-          </li>
-          @endguest
-
           @auth
-          <li>
-            <a href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                <i class="fas fa-sign-out-alt me-1"></i>Logout
-            </a>
-            <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display:none;">
-                @csrf
-            </form>
-          </li>
-          @endauth
+<li>
+    <a href="{{ route('profile.edit') }}" title="My Account">
+        @if(Auth::user()->avatar)
+            <img src="{{ asset('images/avatars/' . Auth::user()->avatar) }}"
+                 alt="avatar"
+                 style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid #3b82f6;">
+        @else
+            <div style="width:32px;height:32px;border-radius:50%;background:#3b82f6;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;">
+                {{ strtoupper(substr(Auth::user()->first_name ?? Auth::user()->name, 0, 1)) }}
+            </div>
+        @endif
+    </a>
+</li>
+<li>
+    <a href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+        <i class="fas fa-sign-out-alt me-1"></i>Logout
+    </a>
+    <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display:none;">
+        @csrf
+    </form>
+</li>
+@endauth
+
+@guest
+<li>
+    <a href="{{ route('login') }}">
+        <i class="fas fa-user-tie me-1"></i>Be Agent
+    </a>
+</li>
+@endguest
 
         </ul>
         {{-- NO hamburger button at all --}}

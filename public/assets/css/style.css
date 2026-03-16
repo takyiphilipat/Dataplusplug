@@ -64,6 +64,7 @@
 
 body {
   margin: 0;
+   padding: 0;
   font-family: var(--bs-body-font-family);
   font-size: var(--bs-body-font-size);
   font-weight: var(--bs-body-font-weight);
@@ -9187,7 +9188,7 @@ textarea.form-control-lg {
 .site-nav {
   padding-top: 20px;
   padding-bottom: 20px;
-  position: absolute;
+  position:fixed;
   top: 0;
   z-index: 9;
   width: 100%; }

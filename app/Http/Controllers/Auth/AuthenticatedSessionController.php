@@ -11,17 +11,11 @@ use Illuminate\View\View;
 
 class AuthenticatedSessionController extends Controller
 {
-    /**
-     * Display the login view.
-     */
     public function create(): View
     {
         return view('auth.login');
     }
 
-    /**
-     * Handle an incoming authentication request.
-     */
     public function store(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
@@ -30,20 +24,14 @@ class AuthenticatedSessionController extends Controller
 
         $user = Auth::user();
 
-        // Redirect based on user type
-        if ($user->is_admin) {
-            return redirect()->intended(route('profile.edit'));
-        } elseif ($user->is_agent) {
-            return redirect()->intended(route('profile.edit'));
-        }
+     if ($user->is_admin || $user->is_agent) {
+    return redirect()->intended(route('profile.edit'));
+}
 
         // Regular users go to home
-        return redirect()->intended(route('home', absolute: false));
+        return redirect()->intended(route('home'));
     }
 
-    /**
-     * Destroy an authenticated session.
-     */
     public function destroy(Request $request): RedirectResponse
     {
         Auth::guard('web')->logout();

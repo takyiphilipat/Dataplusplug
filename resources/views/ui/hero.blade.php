@@ -3,12 +3,9 @@
       <div class="hero-slide">
         <div
           class="img overlay"
-          style="background-image: url('assets/images/girl.webp')"
+          style="background-image: url('https://res.cloudinary.com/dypi4wvht/image/upload/v1772127496/cloudi_p2nil1.webp')"
         ></div>
-        <div
-          class="img overlay"
-          style="background-image: url('assets/images/togther.webp')"
-        ></div>
+        
         <div
           class="img overlay"
           style="background-image: url('assets/images/plan.webp')"
