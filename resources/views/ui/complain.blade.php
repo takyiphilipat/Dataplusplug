@@ -49,7 +49,7 @@
                                 type="tel"
                                 name="phone_number"
                                 class="form-control @error('phone_number') is-invalid @enderror"
-                                placeholder="Phone Number Used"
+                                placeholder="Beneficiary Number"
                                 value="{{ old('phone_number') }}"
                                 required
                             />
@@ -74,6 +74,19 @@
                             @enderror
                         </div>
 
+                        <div class="col-12 mb-3">
+                        <input
+                            type="text"
+                            name="order_number"
+                            class="form-control @error('order_number') is-invalid @enderror"
+                            placeholder="Order ID (e.g. ORD-ABC1234567) — optional"
+                            value="{{ old('order_number') }}"
+                        />
+                        @error('order_number')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
                         {{-- Category --}}
                         <div class="col-12 mb-3">
                             <select
@@ -82,7 +95,7 @@
                                 class="form-control @error('category_id') is-invalid @enderror"
                                 required
                             >
-                                <option value="" disabled selected>Select a Category</option>
+                                <option value="" disabled selected>Select Network</option>
                                 @foreach($categories as $category)
                                     <option
                                         value="{{ $category->id }}"
@@ -106,7 +119,7 @@
                                 required
                                 disabled
                             >
-                                <option value="" disabled selected>Select a Category first</option>
+                                <option value="" disabled selected>Select Network first</option>
                             </select>
                             @error('product_id')
                                 <div class="invalid-feedback">{{ $message }}</div>

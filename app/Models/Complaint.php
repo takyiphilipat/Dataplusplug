@@ -14,6 +14,7 @@ class Complaint extends Model
         'product_id',
         'message',
         'status',
+        'order_number',
         'admin_note',
         'user_id',
     ];

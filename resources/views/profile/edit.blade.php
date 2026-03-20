@@ -615,56 +615,6 @@
                 </form>
             </div>
 
-            {{-- ── UPDATE PASSWORD ── --}}
-            <div class="card">
-                <div class="card-title">Change Password</div>
-                <div class="card-subtitle">Ensure your account is protected with a strong password.</div>
-
-                @if (session('status') === 'password-updated')
-                    <div class="alert-success">
-                        <svg viewBox="0 0 24 24" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-                        Password updated successfully.
-                    </div>
-                @endif
-
-                <form method="post" action="{{ route('password.update') }}">
-                    @csrf
-                    @method('put')
-
-                    <div class="form-grid">
-                        <div class="form-group full">
-                            <label class="form-label" for="current_password">Current Password</label>
-                            <input class="form-input @error('current_password', 'updatePassword') border-red-400 @enderror"
-                                   type="password" id="current_password" name="current_password"
-                                   autocomplete="current-password">
-                            @error('current_password', 'updatePassword')
-                                <span class="form-error">{{ $message }}</span>
-                            @enderror
-                        </div>
-
-                        <div class="form-group">
-                            <label class="form-label" for="password">New Password</label>
-                            <input class="form-input @error('password', 'updatePassword') border-red-400 @enderror"
-                                   type="password" id="password" name="password"
-                                   autocomplete="new-password">
-                            @error('password', 'updatePassword')
-                                <span class="form-error">{{ $message }}</span>
-                            @enderror
-                        </div>
-
-                        <div class="form-group">
-                            <label class="form-label" for="password_confirmation">Confirm New Password</label>
-                            <input class="form-input"
-                                   type="password" id="password_confirmation"
-                                   name="password_confirmation"
-                                   autocomplete="new-password">
-                        </div>
-                    </div>
-
-                    <button type="submit" class="btn-save-secondary">Update Password</button>
-                </form>
-            </div>
-
             {{-- ── DELETE ACCOUNT ── --}}
             <div class="card danger-card">
                 <div class="card-title">Danger Zone</div>

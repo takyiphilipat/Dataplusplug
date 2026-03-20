@@ -26,8 +26,12 @@ class ComplaintController extends Controller
             'payment_date' => ['required', 'date', 'before_or_equal:today'],
             'category_id'  => ['required', 'integer', 'exists:categories,id'],
             'product_id'   => ['required', 'integer', 'exists:products,id'],
+             'order_number' => ['nullable', 'string', 'exists:orders,order_number'],
             'message'      => ['required', 'string', 'min:10', 'max:2000'],
-        ]);
+        ],
+    [
+    'order_number.exists' => 'We could not find an order with that ID. Please check and try again.',
+]);
 
         // Make sure the product actually belongs to the chosen category
         $productExists = Product::where('id', $validated['product_id'])

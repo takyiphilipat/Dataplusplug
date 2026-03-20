@@ -1,8 +1,6 @@
      <!-- WhatsApp Floating Button -->
 <a
     href="{{ route('contact') }}"
-    target="_blank"
-    rel="noopener"
     class="whatsapp-float"
     aria-label="Chat with us on WhatsApp">
     <i class="fa-regular fa-comment-dots"></i>

@@ -65,6 +65,13 @@ class ComplaintsTable
                         default     => 'gray',
                     }),
 
+
+                    TextColumn::make('order_number')
+                    ->label('Order ID')
+                    ->copyable()
+                    ->placeholder('—')
+                    ->searchable(),
+
                 TextColumn::make('created_at')
                     ->label('Submitted')
                     ->since()

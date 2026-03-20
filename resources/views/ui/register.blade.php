@@ -165,29 +165,42 @@
 
 
                         <!-- Password -->
-                        <div class="row form-group">
-                            <div class="col-md-12 mb-3 mb-md-0">
-                                <label class="text-black" for="password">Password</label>
-                                <div class="password-wrapper">
-                                    <input
-                                        type="password"
-                                        id="password"
-                                        name="password"
-                                        class="form-control @error('password') is-invalid @enderror"
-                                        placeholder="Password"
-                                        required
-                                        autocomplete="new-password">
-                                    <span class="password-toggle-icon" onclick="togglePasswordVisibility('password', this)">
-                                        <i class="fas fa-eye"></i>
-                                    </span>
-                                    @error('password')
-                                        <div class="invalid-feedback">
-                                            <i class="fas fa-exclamation-circle"></i> {{ $message }}
-                                        </div>
-                                    @enderror
-                                </div>
-                            </div>
-                        </div>
+                    <div class="row form-group">
+            <div class="col-md-12 mb-3 mb-md-0">
+                <label class="text-black" for="password">Password</label>
+                
+                <div class="password-wrapper">
+                    <input
+                        type="password"
+                            id="password"
+                    name="password"
+                    class="form-control @error('password') is-invalid @enderror"
+                    placeholder="Password"
+                    required
+                    autocomplete="new-password">
+                
+                <span class="password-toggle-icon" onclick="togglePasswordVisibility('password', this)">
+                    <i class="fas fa-eye"></i>
+                </span>
+            </div>
+
+            @error('password')
+                <div class="text-danger small mt-2 d-flex align-items-start">
+                    <i class="fas fa-exclamation-circle me-2 mt-1"></i> 
+                    <span>{{ $message }}</span>
+                </div>
+            @enderror
+        </div>
+    </div>
+
+                        <ul id="password-rules" class="mt-2 text-xs space-y-1">
+                            <li id="rule-length"    class="text-red-400"><i class="bi bi-x-circle"></i> At least 8 characters</li>
+                            <li id="rule-upper"     class="text-red-400"><i class="bi bi-x-circle"></i> One uppercase letter</li>
+                            <li id="rule-lower"     class="text-red-400"><i class="bi bi-x-circle"></i> One lowercase letter</li>
+                            <li id="rule-number"    class="text-red-400"><i class="bi bi-x-circle"></i> One number</li>
+                            <li id="rule-symbol"    class="text-red-400"><i class="bi bi-x-circle"></i> One special character (!@#$...)</li>
+                        </ul>
+
 
                         <!-- Confirm Password -->
                         <div class="row form-group mb-4">
@@ -472,5 +485,31 @@ function previewAvatar(event) {
         document.getElementById('avatar-preview').src = URL.createObjectURL(file);
     }
 }
-</script>
 
+document.getElementById('password').addEventListener('input', function () {
+    const val = this.value;
+
+    const rules = {
+        'rule-length': val.length >= 8,
+        'rule-upper':  /[A-Z]/.test(val),
+        'rule-lower':  /[a-z]/.test(val),
+        'rule-number': /[0-9]/.test(val),
+        'rule-symbol': /[^A-Za-z0-9]/.test(val),
+    };
+
+    Object.entries(rules).forEach(([id, passed]) => {
+        const el   = document.getElementById(id);
+        const icon = el.querySelector('i');
+
+        if (passed) {
+            el.classList.remove('text-danger');
+            el.classList.add('text-success');
+            icon.className = 'fas fa-check-circle me-1';
+        } else {
+            el.classList.remove('text-success');
+            el.classList.add('text-danger');
+            icon.className = 'fas fa-times-circle me-1';
+        }
+    });
+});
+</script>

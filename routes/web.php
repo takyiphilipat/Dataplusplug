@@ -115,8 +115,9 @@ require __DIR__.'/auth.php';
 
 // 3. Agent-scoped routes (BEFORE the wildcard)
 Route::prefix('/{referralCode}')->where(['referralCode' => '[A-Za-z0-9_]+'])->group(function () {
-    Route::get('/contact', function ($referralCode) {
-        return view('pages.contact');
+     Route::get('/contact', function ($referralCode) {
+        $categories = Category::orderBy('name')->get();
+        return view('pages.contact', compact('categories'));
     })->name('agent.contact');
 
     Route::get('/search', [SearchController::class, 'index'])->name('agent.search');

@@ -22,6 +22,9 @@ class User extends Authenticatable implements FilamentUser
         'is_admin',
         'is_agent',
         'avatar',
+        'otp',
+        'otp_expires_at',
+        'email_verified',
     ];
 
     protected $hidden = [
@@ -36,6 +39,9 @@ class User extends Authenticatable implements FilamentUser
             'password' => 'hashed',
             'is_admin' => 'boolean',
             'is_agent' => 'boolean',
+            'otp_expires_at' => 'datetime',
+            'email_verified' => 'boolean',
+
         ];
     }
 
