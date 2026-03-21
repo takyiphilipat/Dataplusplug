@@ -45,7 +45,7 @@ class OtpPasswordResetController extends Controller
         ]);
 
         // ✅ Practice 5 — Queue the mail instead of sending synchronously
-        Mail::to($user->email)->queue(new OtpMail($otp));
+        Mail::to($user->email)->send(new OtpMail($otp));
 
         session(['otp_email' => $request->email]);
 

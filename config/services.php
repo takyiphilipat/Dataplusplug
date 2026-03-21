@@ -52,9 +52,8 @@ return [
         'merchant_email' => env('PAYSTACK_MERCHANT_EMAIL', 'info@vjaydataplus.com'),
     ],
 
-     'databosshub' => [
-        'url' => env('DATABOSSHUB_API_URL', 'https://www.databosshub.org/api/v1'),
-        'api_key' => env('DATABOSSHUB_API_KEY'),
-    ],
+    'nagonu' => [
+    'key' => env('NAGONU_API_KEY'),
+],
 
 ];

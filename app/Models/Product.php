@@ -6,22 +6,32 @@ use Illuminate\Database\Eloquent\Model;
 
 class Product extends Model
 {
-      protected $fillable = [
+    protected $fillable = [
         'category_id',
         'name',
         'slug',
         'price',
+        'nagonu_price',
+        'nagonu_service_name',
+        'nagonu_network',
+        'nagonu_offer_id',
+        'is_active',
+    ];
+
+    protected $casts = [
+        'is_active'       => 'boolean',
+        'price'           => 'decimal:2',
+        'nagonu_price'    => 'decimal:2',
+        'nagonu_offer_id' => 'integer',
     ];
 
     public function category()
     {
         return $this->belongsTo(Category::class);
     }
-    
+
+    public function scopeActive($query)
+    {
+        return $query->where('is_active', true);
+    }
 }
-
-
-
-
-    // This logic runs every time you call $product->price
-    

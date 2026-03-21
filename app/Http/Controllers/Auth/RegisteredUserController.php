@@ -106,7 +106,7 @@ class RegisteredUserController extends Controller
         ]);
 
         // Send OTP
-        Mail::to($request->email)->queue(new RegistrationOtpMail($otp));
+       Mail::to($request->email)->send(new RegistrationOtpMail($otp));
 
         return redirect()->route('register.verify.form')
             ->with('status', 'A verification code has been sent to ' . $request->email);
