@@ -130,7 +130,7 @@ jobs:
             **/.git*
             **/.gitignore
             index.php
-          dangerous-clean-slate: false
+          dangerous-clean-slate: true
 
       # -----------------------------
       # 🔟 Deployment complete
