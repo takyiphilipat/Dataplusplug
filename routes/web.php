@@ -72,7 +72,7 @@ Route::get('/seed-nagonu-987654', function () {
 });
 
 
-Route::get('/seed-nagonu-normal', function () {
+Route::get('/seed-nagonu-normali', function () {
     Artisan::call('db:seed', [
         '--class' => 'Database\\Seeders\\NagonuNormalSeeder',
         '--force' => true, // allow running in production
