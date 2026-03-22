@@ -113,7 +113,7 @@ jobs:
             **/storage/framework/sessions/*
             **/storage/framework/views/*
             vendor/**
-          dangerous-clean-slate: true
+          dangerous-clean-slate: false
 
       # -----------------------------
       # 9️⃣ Deploy public folder (includes storage)
@@ -130,7 +130,7 @@ jobs:
             **/.git*
             **/.gitignore
             index.php
-          dangerous-clean-slate: true
+          dangerous-clean-slate: false
 
       # -----------------------------
       # 🔟 Deployment complete
