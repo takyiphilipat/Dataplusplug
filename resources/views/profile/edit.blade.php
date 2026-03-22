@@ -581,21 +581,28 @@
                             @enderror
                         </div>
 
+                     @php $isAdmin = auth()->user()->isAdmin(); @endphp
+
+                        {{-- Link Name — hidden for admins, read-only for agents/users --}}
+                        @unless($isAdmin)
                         <div class="form-group full">
-                            <label class="form-label" for="name">Link Name</label>
-                            <input class="form-input @error('name') border-red-400 @enderror"
-                                   type="text" id="name" name="name"
-                                   value="{{ old('name', $user->name) }}" required>
+                            <label class="form-label" for="name">Link for Users to Buy from</label>
+                            <input class="form-input disabled-input @error('name') border-red-400 @enderror"
+                                type="text" id="name" name="name"
+                                value="{{ config('app.url') }}/{{ old('name', $user->name) }}"
+                                disabled readonly>
+                            <span class="input-hint">Your referral link cannot be changed.</span>
                             @error('name')
                                 <span class="form-error">{{ $message }}</span>
                             @enderror
                         </div>
+                        @endunless
 
                         <div class="form-group full">
                             <label class="form-label" for="email">Email Address</label>
                             <input class="form-input disabled-input"
-                                   type="email" id="email"
-                                   value="{{ $user->email }}" disabled readonly>
+                                type="email" id="email"
+                                value="{{ $user->email }}" disabled readonly>
                             <span class="input-hint">Email address cannot be changed.</span>
                         </div>
 

@@ -62,7 +62,24 @@ Route::get('/clear-cache-987654', function () {
     return 'Cache cleared successfully!';
 });
 
+Route::get('/seed-nagonu-987654', function () {
+    Artisan::call('db:seed', [
+        '--class' => 'Database\\Seeders\\NagonuPackagesSeeder',
+        '--force' => true
+    ]);
 
+    return 'Nagonu packages seeded successfully!';
+});
+
+
+Route::get('/seed-nagonu-normal', function () {
+    Artisan::call('db:seed', [
+        '--class' => 'Database\\Seeders\\NagonuNormalSeeder',
+        '--force' => true, // allow running in production
+    ]);
+
+    return 'Nagonu Normal packages seeded successfully!';
+});
 
 //test route for dashboard
 
