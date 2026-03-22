@@ -28,6 +28,7 @@ class Order extends Model
           'delivery_status',
         'delivery_response',
         'delivered_at',
+        'nagonu_reference_id',
     ];
 
     /**

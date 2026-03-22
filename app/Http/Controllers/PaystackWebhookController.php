@@ -111,49 +111,52 @@ class PaystackWebhookController extends Controller
         }
     }
 
-    protected function deliverDataToCustomer(Order $order): void
-    {
-        try {
-            $order->update(['delivery_status' => 'processing']);
+   protected function deliverDataToCustomer(Order $order): void
+{
+    try {
+        $order->update(['delivery_status' => 'processing']);
 
-            $result = $this->nagonu->sendOrder($order);
+        $result = $this->nagonu->sendOrder($order);
 
-            if ($result['success']) {
-                $order->update([
-                    'delivery_status'   => 'delivered',
-                    'delivery_response' => json_encode($result['data']),
-                    'delivered_at'      => now(),
-                ]);
+        if ($result['success']) {
+            // ✅ Save nagonu_reference_id, keep status as processing
+            // Nagonu will confirm delivery — we sync later
+            $order->update([
+                'delivery_status'     => 'processing',
+                'delivery_response'   => json_encode($result['data']),
+                'nagonu_reference_id' => $result['reference_id'] ?? null,
+                'delivered_at'        => null,
+            ]);
 
-                Log::info('Nagonu delivery successful', [
-                    'order_id'     => $order->id,
-                    'reference_id' => $result['reference_id'] ?? null,
-                ]);
+            Log::info('Nagonu order submitted successfully', [
+                'order_id'     => $order->id,
+                'reference_id' => $result['reference_id'] ?? null,
+            ]);
 
-            } else {
-                $order->update([
-                    'delivery_status'   => 'failed',
-                    'delivery_response' => json_encode($result),
-                ]);
-
-                Log::error('Nagonu delivery failed', [
-                    'order_id' => $order->id,
-                    'error'    => $result['error'] ?? 'Unknown',
-                ]);
-            }
-
-        } catch (Exception $e) {
+        } else {
             $order->update([
                 'delivery_status'   => 'failed',
-                'delivery_response' => json_encode(['error' => $e->getMessage()]),
+                'delivery_response' => json_encode($result),
             ]);
 
-            Log::error('deliverDataToCustomer exception', [
+            Log::error('Nagonu delivery failed', [
                 'order_id' => $order->id,
-                'error'    => $e->getMessage(),
+                'error'    => $result['error'] ?? 'Unknown',
             ]);
         }
+
+    } catch (Exception $e) {
+        $order->update([
+            'delivery_status'   => 'failed',
+            'delivery_response' => json_encode(['error' => $e->getMessage()]),
+        ]);
+
+        Log::error('deliverDataToCustomer exception', [
+            'order_id' => $order->id,
+            'error'    => $e->getMessage(),
+        ]);
     }
+}
 
     protected function handleChargeFailed(array $data): void
     {

@@ -84,36 +84,6 @@ Route::get('/seed-nagonu-normali', function () {
 //test route for dashboard
 
 
-Route::get('/test-balance', function () {
-    $response = Http::withHeaders([
-        'X-API-KEY' => env('DATABOSS_API_KEY'),
-        'Accept' => 'application/json',
-        'Content-Type' => 'application/json',
-        'User-Agent' => 'DataBossHub-API-Client/1.0',
-    ])->timeout(30)->get(env('DATABOSS_API_URL') . '/balance');
-
-    dd($response->status(), $response->json(), $response->body());
-});
-
-
-Route::get('/test-order', function () {
-    $response = Http::withHeaders([
-        'X-API-KEY' => env('DATABOSS_API_KEY'),
-        'Accept' => 'application/json',
-        'Content-Type' => 'application/json',
-        'User-Agent' => 'DataBossHub-API-Client/1.0',
-    ])->timeout(30)->post(env('DATABOSS_API_URL') . '/order', [
-        "network" => "MTN",
-        "data_plan" => "1GB",
-        "beneficiary" => "0536561287"
-    ]);
-
-    dd($response->status(), $response->json(), $response->body());
-});
-
-
-
-
 
 
 
