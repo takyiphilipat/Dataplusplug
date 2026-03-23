@@ -84,11 +84,13 @@
 
                         {{-- Modal Body --}}
                         <div class="modal-body p-4">
-                            <form action="{{ route('orders.store') }}"
-                                  method="POST"
-                                  id="orderForm{{ $category->id }}"
-                                  class="needs-validation"
-                                  novalidate>
+                         <form action="{{ isset($referralCode)
+                                ? route('agent.orders.store', $referralCode)
+                                : route('orders.store') }}"
+                                method="POST"
+                                id="orderForm{{ $category->id }}"
+                                class="needs-validation"
+                                novalidate>
                                 @csrf
                                 <input type="hidden" name="category_id" value="{{ $category->id }}">
 
@@ -243,7 +245,7 @@
                 <div class="category-info">
                     <h3>Afa Registration</h3>
                     <div class="cat-bottom">
-                        <span class="cat-badge in-stock">REGISTER</span>
+                        <span class="cat-badge in-stock">Coming Soon</span>
                     </div>
                 </div>
             </a>

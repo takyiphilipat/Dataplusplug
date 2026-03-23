@@ -72,15 +72,27 @@ class PaystackWebhookController extends Controller
 
             if (empty($reference)) return;
 
-            $order = Order::where('order_number', $reference)->first();
+            // ✅ Eager load product — needed by NagonuService::sendOrder()
+            $order = Order::with('product')->where('order_number', $reference)->first();
 
             if (!$order) {
                 Log::warning('Order not found', ['reference' => $reference]);
                 return;
             }
 
-            // Already processed
-            if ($order->payment_status === 'success') return;
+            // Already payment-processed — check if delivery also needs to run
+            if ($order->payment_status === 'success') {
+                // Payment already marked — but maybe delivery wasn't triggered yet
+                // (e.g. callback failed before reaching Nagonu)
+                if (!in_array($order->delivery_status, ['processing', 'delivered'])) {
+                    Log::info('Payment already confirmed, retrying delivery via webhook', [
+                        'order_id'        => $order->id,
+                        'delivery_status' => $order->delivery_status,
+                    ]);
+                    $this->deliverDataToCustomer($order);
+                }
+                return;
+            }
 
             // Amount mismatch check
             if (abs($order->price - $amount) > 0.01) {
@@ -98,12 +110,11 @@ class PaystackWebhookController extends Controller
                 'payment_reference' => $reference,
             ]);
 
-            Log::info('Payment confirmed', [
+            Log::info('Payment confirmed via webhook', [
                 'order_id' => $order->id,
                 'amount'   => $amount,
             ]);
 
-            // 🔥 Send to Nagonu API
             $this->deliverDataToCustomer($order);
 
         } catch (Exception $e) {
@@ -111,52 +122,60 @@ class PaystackWebhookController extends Controller
         }
     }
 
-   protected function deliverDataToCustomer(Order $order): void
-{
-    try {
-        $order->update(['delivery_status' => 'processing']);
+    protected function deliverDataToCustomer(Order $order): void
+    {
+        try {
+            // ✅ Idempotency guard — whichever fires first (callback or webhook) wins
+            // If callback already triggered delivery, webhook silently skips
+            if (in_array($order->delivery_status, ['processing', 'delivered'])) {
+                Log::info('Delivery already triggered, webhook skipping', [
+                    'order_id'        => $order->id,
+                    'delivery_status' => $order->delivery_status,
+                ]);
+                return;
+            }
 
-        $result = $this->nagonu->sendOrder($order);
+            $order->update(['delivery_status' => 'processing']);
 
-        if ($result['success']) {
-            // ✅ Save nagonu_reference_id, keep status as processing
-            // Nagonu will confirm delivery — we sync later
-            $order->update([
-                'delivery_status'     => 'processing',
-                'delivery_response'   => json_encode($result['data']),
-                'nagonu_reference_id' => $result['reference_id'] ?? null,
-                'delivered_at'        => null,
-            ]);
+            $result = $this->nagonu->sendOrder($order);
 
-            Log::info('Nagonu order submitted successfully', [
-                'order_id'     => $order->id,
-                'reference_id' => $result['reference_id'] ?? null,
-            ]);
+            if ($result['success']) {
+                $order->update([
+                    'delivery_status'     => 'processing',
+                    'delivery_response'   => json_encode($result['data']),
+                    'nagonu_reference_id' => $result['reference_id'] ?? null,
+                    'delivered_at'        => null,
+                ]);
 
-        } else {
+                Log::info('Nagonu order submitted successfully', [
+                    'order_id'     => $order->id,
+                    'reference_id' => $result['reference_id'] ?? null,
+                ]);
+
+            } else {
+                $order->update([
+                    'delivery_status'   => 'failed',
+                    'delivery_response' => json_encode($result),
+                ]);
+
+                Log::error('Nagonu delivery failed', [
+                    'order_id' => $order->id,
+                    'error'    => $result['error'] ?? 'Unknown',
+                ]);
+            }
+
+        } catch (Exception $e) {
             $order->update([
                 'delivery_status'   => 'failed',
-                'delivery_response' => json_encode($result),
+                'delivery_response' => json_encode(['error' => $e->getMessage()]),
             ]);
 
-            Log::error('Nagonu delivery failed', [
+            Log::error('deliverDataToCustomer exception', [
                 'order_id' => $order->id,
-                'error'    => $result['error'] ?? 'Unknown',
+                'error'    => $e->getMessage(),
             ]);
         }
-
-    } catch (Exception $e) {
-        $order->update([
-            'delivery_status'   => 'failed',
-            'delivery_response' => json_encode(['error' => $e->getMessage()]),
-        ]);
-
-        Log::error('deliverDataToCustomer exception', [
-            'order_id' => $order->id,
-            'error'    => $e->getMessage(),
-        ]);
     }
-}
 
     protected function handleChargeFailed(array $data): void
     {

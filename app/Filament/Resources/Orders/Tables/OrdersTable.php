@@ -120,6 +120,7 @@ class OrdersTable
                         $record->delivery_status !== 'delivered'
                     )
                     ->action(function ($record) {
+                        $record->loadMissing('product');
                         $status = app(NagonuService::class)->syncOrderStatus($record);
 
                         Notification::make()

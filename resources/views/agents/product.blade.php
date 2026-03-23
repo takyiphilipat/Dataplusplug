@@ -88,16 +88,17 @@
 
                         {{-- Modal Body --}}
                         <div class="modal-body p-4">
-                            <form action="{{ route('orders.store') }}"
-                                  method="POST"
-                                  id="orderForm{{ $category->id }}"
-                                  class="needs-validation"
-                                  novalidate>
-                                @csrf
-                                <input type="hidden" name="category_id" value="{{ $category->id }}">
+                            <form action="{{ isset($referralCode) && $referralCode
+                                            ? route('agent.orders.store', $referralCode)
+                                            : route('orders.store') }}"
+                            method="POST"
+                            id="orderForm{{ $category->id }}"
+                            class="needs-validation"
+                            novalidate>
+                        @csrf
+                        <input type="hidden" name="category_id" value="{{ $category->id }}">
 
-                                {{-- Hidden referral code field --}}
-                                <input type="hidden" name="referral_code" value="{{ $referralCode }}">
+
 
                                 {{-- Beneficiary Number Field --}}
                                 <div class="mb-4">
@@ -146,7 +147,7 @@
                                                     {{ old('product_id') == $product->id ? 'selected' : '' }}>
                                                 {{ $product->name }} - GHS {{ number_format($product->price, 2) }}
                                                 @if($product->agent_profit > 0)
-                                                   
+
                                                 @endif
                                             </option>
                                         @endforeach
@@ -253,7 +254,7 @@
                 <div class="category-info">
                     <h3>Afa Registration</h3>
                     <div class="cat-bottom">
-                        <span class="cat-badge in-stock">REGISTER</span>
+                        <span class="cat-badge in-stock">Coming Soon</span>
                     </div>
                 </div>
             </a>

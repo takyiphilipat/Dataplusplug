@@ -10,10 +10,16 @@
                         <h4 class="mb-2">Open Hours:</h4>
                         <p>Monday - Sunday<br>24/7</p>
                     </div>
-                    <div class="phone mt-4">
-                        <i class="icon-phone"></i>
-                        <h4 class="mb-2">Call:</h4>
-                        <p>233247836454</p>
+                   <div class="phone mt-4">
+                        <i class="fab fa-whatsapp"style="color:#25D366;"></i>
+                        <h4 class="mb-2">WhatsApp:</h4>
+                        <p>
+                            <!-- Click to call -->
+                            <a href="tel:+233247836454">+233 24 783 6454</a>
+                            <br>
+                            <!-- Click to WhatsApp -->
+                            <a href="https://wa.me/233247836454" target="_blank">Chat on WhatsApp</a>
+                        </p>
                     </div>
                 </div>
             </div>

@@ -83,7 +83,11 @@ Route::get('/seed-nagonu-normali', function () {
 
 //test route for dashboard
 
-
+//cons jobs
+Route::get('/sync-nagonu-orders-987654', function () {
+    Artisan::call('nagonu:sync-orders');
+    return Artisan::output() ?: 'Sync complete.';
+});
 
 
 
@@ -97,18 +101,20 @@ require __DIR__.'/auth.php';
 
 
 
-// 3. Agent-scoped routes (BEFORE the wildcard)
-Route::prefix('/{referralCode}')->where(['referralCode' => '[A-Za-z0-9_]+'])->group(function () {
-     Route::get('/contact', function ($referralCode) {
-        $categories = Category::orderBy('name')->get();
-        return view('pages.contact', compact('categories'));
-    })->name('agent.contact');
+Route::prefix('/{referralCode}')
+    ->where(['referralCode' => '[A-Za-z0-9_]+'])
+    ->group(function () {
 
-    Route::get('/search', [SearchController::class, 'index'])->name('agent.search');
-    Route::get('/search/results', [SearchController::class, 'results'])->name('agent.search.results');
-});
+        Route::get('/', [AgentReferralController::class, 'show'])->name('agent.referral');
 
-// 4. Wildcard ALWAYS last — it will swallow everything above it if placed earlier
-Route::get('/{referralCode}', [AgentReferralController::class, 'show'])
-    ->where('referralCode', '[A-Za-z0-9_]+')
-    ->name('agent.referral');
+        Route::get('/contact', function ($referralCode) {
+            $categories = Category::orderBy('name')->get();
+            return view('pages.contact', compact('categories', 'referralCode'));
+        })->name('agent.contact');
+
+        Route::get('/search', [SearchController::class, 'index'])->name('agent.search');
+        Route::get('/search/results', [SearchController::class, 'results'])->name('agent.search.results');
+
+        // ✅ Orders now scoped under referral prefix
+        Route::post('/orders', [OrdersController::class, 'store'])->name('agent.orders.store');
+    });
