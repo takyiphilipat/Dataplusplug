@@ -15,7 +15,7 @@
                         <h4 class="mb-2">WhatsApp:</h4>
                         <p>
                             <!-- Click to call -->
-                            <a href="tel:+233247836454">+233 24 783 6454</a>
+                            <a href="https://wa.me/233247836454">+233 24 783 6454</a>
                             <br>
                             <!-- Click to WhatsApp -->
                             <a href="https://wa.me/233247836454" target="_blank">Chat on WhatsApp</a>

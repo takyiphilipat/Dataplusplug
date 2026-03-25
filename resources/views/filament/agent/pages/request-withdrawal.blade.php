@@ -10,81 +10,376 @@
 @endphp
 
 <x-filament-panels::page>
-    <div class="space-y-6" id="request-withdrawal-page">
-        <style>
-            #request-withdrawal-page svg { width: 1rem !important; height: 1rem !important; vertical-align: middle; }
-            #request-withdrawal-page .stats-icon svg { width: 1.5rem !important; height: 1.5rem !important; }
-            #request-withdrawal-page .card {
-                background: white; padding: 1.25rem; border-radius: 0.75rem; border: 1px solid #e5e7eb; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-            }
-            @media (prefers-color-scheme: dark) {
-                #request-withdrawal-page .card { background: #1f2937; color: #f9fafb; border: 1px solid #374151; }
-            }
-            #request-withdrawal-page .notice-banner { background: #fffbeb; border-left: 4px solid #f59e0b; color: #92400e; }
-            @media (prefers-color-scheme: dark) {
-                #request-withdrawal-page .notice-banner { background: rgba(146, 64, 14, 0.1); color: #fbbf24; }
-            }
-        </style>
 
-        <div class="notice-banner p-4 rounded-r-xl shadow-sm">
-            <div class="flex items-center gap-3">
-                <x-heroicon-s-information-circle class="w-5 h-5" />
-                <div>
-                    <p class="text-sm font-bold">Withdrawal Processing Schedule</p>
-                    <p class="text-xs opacity-90">Processed every <span class="font-bold underline">Friday</span>.</p>
-                </div>
-            </div>
-        </div>
+<style>
+    /* ── Bootstrap Icons font (only the @font-face, zero global class pollution) ── */
+    @font-face {
+        font-family: "bootstrap-icons";
+        src: url("https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/fonts/bootstrap-icons.woff2") format("woff2");
+        font-display: swap;
+    }
 
-        <div class="grid md:grid-cols-3 gap-4">
-             <div class="card flex flex-col items-center text-center">
-                <div class="stats-icon mb-2 p-2 bg-emerald-100 dark:bg-emerald-900/30 rounded-full">
-                    <x-heroicon-s-wallet class="text-emerald-600 dark:text-emerald-400" />
-                </div>
-                <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Available</p>
-                <p class="text-2xl font-bold mt-1 text-emerald-600">GHS {{ number_format($availableToWithdraw, 2) }}</p>
-            </div>
-            </div>
+    /* Icon rendering — strictly under #wd-page */
+    #wd-page [class^="bi-"]::before,
+    #wd-page [class*=" bi-"]::before {
+        font-family: "bootstrap-icons" !important;
+        font-style: normal;
+        font-weight: normal;
+        font-variant: normal;
+        text-transform: none;
+        line-height: 1;
+        display: inline-block;
+        -webkit-font-smoothing: antialiased;
+    }
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div class="lg:col-span-2">
-                <x-filament::section>
-                    <x-slot name="heading">
-                        <div class="flex items-center gap-2">
-                            <x-heroicon-s-banknotes class="w-4 h-4 text-gray-500" />
-                            <span class="text-sm font-medium">Request Payout</span>
-                        </div>
-                    </x-slot>
+    /* Codepoints for icons used on this page only */
+    #wd-page .bi-info-circle-fill::before { content: "\f431"; }
+    #wd-page .bi-wallet2::before          { content: "\f617"; }
+    #wd-page .bi-cash-stack::before       { content: "\f114"; }
+    #wd-page .bi-send-fill::before        { content: "\f4a4"; }
+    #wd-page .bi-clock-history::before    { content: "\f292"; }
+    #wd-page .bi-phone::before            { content: "\f4b8"; }
+    #wd-page .bi-calendar3::before        { content: "\f1ee"; }
+    #wd-page .bi-inbox::before            { content: "\f33c"; }
 
-                    <form wire:submit="submit" class="space-y-6">
-                        {{ $this->form }}
+    /* ══════════════════════════════════════════
+       ALL layout & component styles under #wd-page
+       No Bootstrap CDN — no global bleed
+    ══════════════════════════════════════════ */
 
-                        <x-filament::button type="submit" size="lg" class="w-full shadow-md" icon="heroicon-s-paper-airplane">
-                            Confirm & Submit
-                        </x-filament::button>
-                    </form>
-                </x-filament::section>
-            </div>
+    #wd-page {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
 
-            <div class="lg:col-span-1">
-                <x-filament::section heading="Recent Activity">
-                    <div class="space-y-3 mt-2">
-                        @forelse($history as $item)
-                            <div class="flex items-center justify-between p-3 rounded-lg border border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50">
-                                <div>
-                                    <p class="text-sm font-bold">GHS {{ number_format($item->amount, 2) }}</p>
-                                    <p class="text-[10px] text-gray-400">To: {{ $item->mobile_number }}</p>
-                                </div>
-                                <x-filament::badge size="sm" :color="match($item->status) { 'pending' => 'warning', 'approved' => 'success', 'rejected' => 'danger', default => 'gray' }">
-                                    {{ ucfirst($item->status) }}
-                                </x-filament::badge>
-                            </div>
-                        @empty
-                            <p class="text-xs text-center text-gray-500 py-4">No history.</p>
-                        @endforelse
-                    </div>
-                </x-filament::section>
+    /* Scoped 2-column grid */
+    #wd-page .wd-row {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+    }
+    @media (min-width: 1024px) {
+        #wd-page .wd-row { grid-template-columns: 2fr 1fr; }
+    }
+
+    /* ── Notice banner ── */
+    #wd-page .wd-notice {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding: 0.875rem 1.1rem;
+        background: linear-gradient(135deg, #fff8e1 0%, #fffde7 100%);
+        border-left: 4px solid #f59e0b;
+        border-radius: 0 0.625rem 0.625rem 0;
+        color: #78350f;
+    }
+    .dark #wd-page .wd-notice {
+        background: rgba(120, 53, 15, 0.15);
+        color: #fbbf24;
+        border-left-color: #f59e0b;
+    }
+    #wd-page .wd-notice-icon {
+        font-size: 1.1rem;
+        flex-shrink: 0;
+        margin-top: 0.1rem;
+    }
+    #wd-page .wd-notice-title {
+        font-size: 0.83rem;
+        font-weight: 700;
+        margin-bottom: 0.15rem;
+    }
+    #wd-page .wd-notice-body {
+        font-size: 0.76rem;
+        opacity: 0.9;
+    }
+    #wd-page .wd-notice-body strong { text-decoration: underline; }
+
+    /* ── Balance card ── */
+    #wd-page .wd-balance-card {
+        background: linear-gradient(135deg, #059669 0%, #10b981 60%, #34d399 100%);
+        border-radius: 1rem;
+        color: #fff;
+        box-shadow: 0 8px 24px rgba(5, 150, 105, 0.28);
+        padding: 1.25rem 1.5rem;
+        position: relative;
+        overflow: hidden;
+    }
+    #wd-page .wd-balance-card::after {
+        content: '';
+        position: absolute;
+        top: -30px; right: -30px;
+        width: 110px; height: 110px;
+        background: rgba(255,255,255,0.10);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    #wd-page .wd-balance-inner {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    #wd-page .wd-balance-icon {
+        width: 2.75rem;
+        height: 2.75rem;
+        background: rgba(255,255,255,0.20);
+        border-radius: 0.625rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.35rem;
+        flex-shrink: 0;
+    }
+    #wd-page .wd-balance-label {
+        font-size: 0.68rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        opacity: 0.85;
+        font-weight: 600;
+        margin-bottom: 0.2rem;
+    }
+    #wd-page .wd-balance-amount {
+        font-size: 2rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+    }
+
+    /* ── Shared card shell ── */
+    #wd-page .wd-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 1rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        overflow: hidden;
+    }
+    .dark #wd-page .wd-card {
+        background: #1f2937;
+        border-color: #374151;
+    }
+    #wd-page .wd-card-header {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 1rem 1.4rem;
+        border-bottom: 1px solid #f3f4f6;
+        font-weight: 700;
+        font-size: 0.88rem;
+        letter-spacing: 0.02em;
+        color: #111827;
+    }
+    .dark #wd-page .wd-card-header {
+        border-color: #374151;
+        color: #f9fafb;
+    }
+    #wd-page .wd-card-header-icon {
+        font-size: 1rem;
+        color: #10b981;
+    }
+    #wd-page .wd-card-body {
+        padding: 1.4rem;
+    }
+
+    /* ── Submit button ── */
+    #wd-page .wd-submit-btn {
+        display: block;
+        width: 100%;
+        margin-top: 1.25rem;
+        padding: 0.78rem 1.5rem;
+        background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+        border: none;
+        border-radius: 0.625rem;
+        font-weight: 700;
+        font-size: 0.93rem;
+        letter-spacing: 0.02em;
+        color: #fff;
+        cursor: pointer;
+        text-align: center;
+        transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+        box-shadow: 0 4px 14px rgba(5,150,105,0.3);
+    }
+    #wd-page .wd-submit-btn:hover {
+        opacity: 0.92;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(5,150,105,0.38);
+        color: #fff;
+    }
+    #wd-page .wd-submit-btn:active { transform: translateY(0); }
+    #wd-page .wd-btn-icon { margin-right: 0.4rem; }
+
+    /* ── History list & items ── */
+    #wd-page .wd-history-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin-top: 0.25rem;
+    }
+    #wd-page .wd-history-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #f9fafb;
+        border: 1px solid #f3f4f6;
+        border-radius: 0.625rem;
+        padding: 0.7rem 0.9rem;
+        transition: background 0.15s;
+    }
+    #wd-page .wd-history-item:hover { background: #f3f4f6; }
+    .dark #wd-page .wd-history-item {
+        background: #111827;
+        border-color: #374151;
+    }
+    .dark #wd-page .wd-history-item:hover { background: #1a2332; }
+
+    #wd-page .wd-history-amount {
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: #111827;
+        margin-bottom: 0.2rem;
+    }
+    .dark #wd-page .wd-history-amount { color: #f9fafb; }
+    #wd-page .wd-history-meta {
+        font-size: 0.68rem;
+        color: #9ca3af;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        margin-top: 0.15rem;
+    }
+
+    /* ── Status badges ── */
+    #wd-page .wd-badge {
+        display: inline-block;
+        font-size: 0.67rem;
+        font-weight: 700;
+        padding: 0.28em 0.7em;
+        border-radius: 999px;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    #wd-page .wd-badge-pending  { background: #fef3c7; color: #92400e; }
+    #wd-page .wd-badge-approved { background: #d1fae5; color: #065f46; }
+    #wd-page .wd-badge-rejected { background: #fee2e2; color: #991b1b; }
+    #wd-page .wd-badge-default  { background: #f3f4f6; color: #6b7280; }
+
+    /* ── Empty state ── */
+    #wd-page .wd-empty {
+        text-align: center;
+        padding: 1.5rem 0;
+        color: #9ca3af;
+    }
+    #wd-page .wd-empty-icon {
+        font-size: 2rem;
+        display: block;
+        margin-bottom: 0.5rem;
+        opacity: 0.45;
+    }
+    #wd-page .wd-empty-text { font-size: 0.78rem; }
+
+    /* ── Section heading ── */
+    #wd-page .wd-section-heading {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #6b7280;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-bottom: 0.75rem;
+    }
+    #wd-page .wd-section-heading-icon {
+        font-size: 0.95rem;
+        color: #10b981;
+    }
+</style>
+
+<div id="wd-page">
+
+    {{-- ── Notice Banner ── --}}
+    <div class="wd-notice">
+        <span class="wd-notice-icon bi-info-circle-fill"></span>
+        <div>
+            <div class="wd-notice-title">Withdrawal Processing Schedule</div>
+            <div class="wd-notice-body">
+                Requests are processed every <strong>Friday</strong>. Ensure your details are correct before submitting.
             </div>
         </div>
     </div>
+
+    {{-- ── Balance Card ── --}}
+    <div class="wd-balance-card">
+        <div class="wd-balance-inner">
+            <div class="wd-balance-icon">
+                <span class="bi-wallet2"></span>
+            </div>
+            <div>
+                <div class="wd-balance-label">Available Balance</div>
+                <div class="wd-balance-amount">GHS {{ number_format($availableToWithdraw, 2) }}</div>
+            </div>
+        </div>
+    </div>
+
+    {{-- ── Main 2-col Grid ── --}}
+    <div class="wd-row">
+
+        {{-- Form Card --}}
+        <div class="wd-card">
+            <div class="wd-card-header">
+                <span class="wd-card-header-icon bi-cash-stack"></span>
+                Request Payout
+            </div>
+            <div class="wd-card-body">
+                <form wire:submit="submit">
+                    {{ $this->form }}
+                    <button type="submit" class="wd-submit-btn">
+                        <span class="wd-btn-icon bi-send-fill"></span>Confirm &amp; Submit
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        {{-- History Card --}}
+        <div class="wd-card">
+            <div class="wd-card-body">
+                <div class="wd-section-heading">
+                    <span class="wd-section-heading-icon bi-clock-history"></span>
+                    Recent Activity
+                </div>
+                <div class="wd-history-list">
+                    @forelse($history as $item)
+                        @php
+                            $badgeClass = match($item->status) {
+                                'pending'  => 'wd-badge-pending',
+                                'approved' => 'wd-badge-approved',
+                                'rejected' => 'wd-badge-rejected',
+                                default    => 'wd-badge-default',
+                            };
+                        @endphp
+                        <div class="wd-history-item">
+                            <div>
+                                <div class="wd-history-amount">GHS {{ number_format($item->amount, 2) }}</div>
+                                <div class="wd-history-meta">
+                                    <span class="bi-phone"></span>{{ $item->mobile_number }}
+                                </div>
+                                <div class="wd-history-meta">
+                                    <span class="bi-calendar3"></span>{{ $item->created_at->format('d M, Y') }}
+                                </div>
+                            </div>
+                            <span class="wd-badge {{ $badgeClass }}">{{ ucfirst($item->status) }}</span>
+                        </div>
+                    @empty
+                        <div class="wd-empty">
+                            <span class="wd-empty-icon bi-inbox"></span>
+                            <span class="wd-empty-text">No withdrawal history yet.</span>
+                        </div>
+                    @endforelse
+                </div>
+            </div>
+        </div>
+
+    </div>{{-- /.wd-row --}}
+
+</div>{{-- /#wd-page --}}
+
 </x-filament-panels::page>

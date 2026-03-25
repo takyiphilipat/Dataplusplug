@@ -24,7 +24,7 @@
                 @if($agent && $agent->user->avatar)
                     <img src="{{ asset('images/avatars/' . $agent->user->avatar) }}" alt="Agent Avatar">
                 @else
-                    <img src="{{ asset('assets/images/logo.png') }}" alt="vjaydataplus">
+                    <img src="{{ asset('assets/images/logo.jpeg') }}" alt="vjaydataplus">
                 @endif
             </div>
 

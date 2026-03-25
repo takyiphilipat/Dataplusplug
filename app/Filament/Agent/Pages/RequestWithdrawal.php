@@ -11,6 +11,7 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
+use Illuminate\Support\HtmlString;
 
 
 class RequestWithdrawal extends Page implements HasForms
@@ -19,7 +20,7 @@ class RequestWithdrawal extends Page implements HasForms
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-banknotes';
     protected static ?string $navigationLabel = 'Request Withdrawal';
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 4;
     protected string $view = 'filament.agent.pages.request-withdrawal';
 
     public ?array $data = [];
@@ -58,6 +59,14 @@ class RequestWithdrawal extends Page implements HasForms
         if ($this->availableToWithdraw < 0) $this->availableToWithdraw = 0;
     }
 
+
+    protected function getStyles(): array
+{
+    return [
+        asset('assets/css/filament/RequestWithdrawal.css'),
+    ];
+}
+
     public function form($form)
     {
         return $form
@@ -77,21 +86,25 @@ class RequestWithdrawal extends Page implements HasForms
                     ->required()
                     ->numeric() // Ensures only numbers
                    ->length(10) // Must be exactly 10 digits
-                   
+
                    ->validationMessages([
                             'length' => 'The MoMo number must be exactly 10 digits.',
                             'startsWith' => 'The number must start with 0.',
                         ])
                     ->helperText('Enter the specific number you want to receive this payment on.'),
 
-             Textarea::make('notes')
-                ->label('Your Network to recieve payment')
-                ->placeholder('e.g. MTN, Vodafone, AirtelTigo')
-                ->rows(3)
-                ->maxLength(255)
-                ->columnSpanFull(),
 
-                     
+
+                   Textarea::make('notes')
+    ->label('Payment Network / Receiver Name')
+    ->helperText('Enter your network (MTN, Vodafone, AirtelTigo) and receiver name')
+    ->placeholder('e.g. MTN - John Doe')
+    ->rows(3)
+    ->maxLength(255)
+    ->columnSpanFull(),
+
+
+
 
 
 
@@ -107,7 +120,7 @@ class RequestWithdrawal extends Page implements HasForms
             ->statePath('data');
 
 
-          
+
     }
 
     // app/Filament/Agent/Pages/RequestWithdrawal.php
@@ -137,12 +150,12 @@ public function submit(): void
 
     $admins = \App\Models\User::where('is_admin', true)->get();
 
-    // This uses the specific Filament Notification Action 
+    // This uses the specific Filament Notification Action
     \Filament\Notifications\Notification::make()
         ->title('New Withdrawal Request')
         ->body(auth()->user()->name . " has requested GHS " . number_format($state['amount'], 2))
         ->icon('heroicon-o-banknotes')
-        ->info() 
+        ->info()
         ->actions([
             Action::make('view')
                 ->label('View Requests')
