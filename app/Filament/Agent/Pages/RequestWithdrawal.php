@@ -112,7 +112,7 @@ class RequestWithdrawal extends Page implements HasForms
                     ->label('Amount to Withdraw')
                     ->numeric()
                     ->required()
-                    ->minValue(1)
+                    ->minValue(20) // Minimum withdrawal amount
                     ->maxValue($this->availableToWithdraw)
                     ->prefix('GHS')
                     ->helperText('Maximum: GHS ' . number_format($this->availableToWithdraw, 2)),

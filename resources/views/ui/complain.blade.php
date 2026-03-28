@@ -80,6 +80,58 @@
                             @enderror
                         </div>
 
+                        {{-- — Time of Payment --}}
+
+                    <div class="col-12 mb-3">
+                        <label class="form-label text-muted small">
+                            Time of Payment <span class="text-muted">(optional — approximate is fine)</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-clock"></i></span>
+                            <select name="payment_time_hour"
+                                    class="form-select @error('payment_time') is-invalid @enderror">
+                                <option value="" disabled selected>Hour</option>
+                                @for($h = 0; $h < 24; $h++)
+                                    <option value="{{ str_pad($h, 2, '0', STR_PAD_LEFT) }}"
+                                        {{ old('payment_time_hour') == str_pad($h, 2, '0', STR_PAD_LEFT) ? 'selected' : '' }}>
+                                        {{ str_pad($h, 2, '0', STR_PAD_LEFT) }}:00
+                                        ({{ $h < 12 ? ($h == 0 ? '12 AM' : $h . ' AM') : ($h == 12 ? '12 PM' : ($h - 12) . ' PM') }})
+                                    </option>
+                                @endfor
+                            </select>
+                            <select name="payment_time_minute"
+                                    class="form-select @error('payment_time') is-invalid @enderror">
+                                <option value="" disabled selected>Minute</option>
+                                @foreach(['00', '15', '30', '45'] as $min)
+                                    <option value="{{ $min }}"
+                                        {{ old('payment_time_minute') == $min ? 'selected' : '' }}>
+                                        :{{ $min }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <small class="text-muted">
+                            <i class="bi bi-info-circle"></i> Approximate time is fine
+                        </small>
+                        @error('payment_time')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    {{-- — Receipt Number --}}
+                        <div class="col-12 mb-3">
+                            <input
+                                type="text"
+                                name="receipt_number"
+                                class="form-control @error('receipt_number') is-invalid @enderror"
+                                placeholder="Receipt Number (optional — from your payment confirmation)"
+                                value="{{ old('receipt_number') }}"
+                            />
+                            @error('receipt_number')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
                         <div class="col-12 mb-3">
                         <input
                             type="text"

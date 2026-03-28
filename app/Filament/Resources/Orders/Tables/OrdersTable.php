@@ -57,6 +57,25 @@ class OrdersTable
                         'success' => 'success',
                         'danger'  => 'failed',
                     ]),
+                TextColumn::make('payment_channel')
+                ->label('Channel')
+                ->badge()
+                ->color(fn ($state) => match($state) {
+                    'mobile_money' => 'success',
+                    'card'         => 'info',
+                    default        => 'gray',
+                }),
+
+              
+                TextColumn::make('receipt_number')
+                    ->label('Receipt')
+                    ->copyable(),
+
+
+                TextColumn::make('paid_at')
+                    ->label('Paid At')
+                    ->dateTime('d M Y, h:i A')
+                    ->sortable(),
 
                 TextColumn::make('payment_reference')
                     ->searchable()

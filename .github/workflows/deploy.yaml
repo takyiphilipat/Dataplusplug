@@ -96,7 +96,7 @@ jobs:
           server: ${{ secrets.FTP_HOST }}
           username: ${{ secrets.FTP_USER }}
           password: ${{ secrets.FTP_PASS }}
-          server-dir: /vjaydata.wuaze.com/htdocs/laravel/
+          server-dir: /vjaydataplus.store/htdocs/laravel/
           local-dir: ./
 
           exclude: |
@@ -124,7 +124,7 @@ jobs:
           server: ${{ secrets.FTP_HOST }}
           username: ${{ secrets.FTP_USER }}
           password: ${{ secrets.FTP_PASS }}
-          server-dir: /vjaydata.wuaze.com/htdocs/
+          server-dir: /vjaydataplus.store/htdocs/
           local-dir: ./public/
           exclude: |
             **/.git*
@@ -142,10 +142,10 @@ jobs:
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
           echo ""
           echo "📁 Deployed to:"
-          echo "   /vjaydata.wuaze.com/htdocs/         → Public files + storage"
-          echo "   /vjaydata.wuaze.com/htdocs/laravel/ → Laravel core"
+          echo "   /vjaydataplus.store/htdocs/         → Public files + storage"
+          echo "   /vjaydataplus.store/htdocs/laravel/ → Laravel core"
           echo ""
-          echo "🌐 Site: https://vjaydata.wuaze.com"
+          echo "🌐 Site: https://vjaydataplus.store"
           echo ""
           echo "⚠️  Post-deployment steps:"
           echo "   1. Verify .env file exists on server"

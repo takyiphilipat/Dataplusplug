@@ -17,6 +17,8 @@ class Complaint extends Model
         'order_number',
         'admin_note',
         'user_id',
+        'payment_time',
+        'receipt_number',
     ];
 
     protected $casts = [

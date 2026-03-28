@@ -165,96 +165,106 @@ class OrdersController extends Controller
         }
     }
 
-    public function handlePaymentCallback(Request $request)
-    {
-        $reference = $request->query('reference');
+   public function handlePaymentCallback(Request $request)
+{
+    $reference = $request->query('reference');
 
-        if (empty($reference)) {
+    if (empty($reference)) {
+        return redirect()->route('home')
+            ->with('error', 'Invalid payment reference.');
+    }
+
+    try {
+        $paymentDetails = $this->paystack->verifyPayment($reference);
+
+        if (!$paymentDetails['status']) {
             return redirect()->route('home')
-                ->with('error', 'Invalid payment reference.');
+                ->with('error', 'Unable to verify payment. Please contact support.');
         }
 
-        try {
-            $paymentDetails = $this->paystack->verifyPayment($reference);
+        $data  = $paymentDetails['data'];
+        $order = Order::with(['agent', 'product'])->where('order_number', $reference)->first();
 
-            if (!$paymentDetails['status']) {
-                return redirect()->route('home')
-                    ->with('error', 'Unable to verify payment. Please contact support.');
-            }
+        if (!$order) {
+            Log::error('Order not found for callback', ['reference' => $reference]);
+            return redirect()->route('home')
+                ->with('error', 'Order not found. Please contact support with reference: ' . $reference);
+        }
 
-            $data  = $paymentDetails['data'];
-            $order = Order::with(['agent', 'product'])->where('order_number', $reference)->first();
+        $redirectAfter = function (string $type, string $message) use ($order) {
+            $route = ($order->agent_id && $order->agent)
+                ? redirect()->route('agent.referral', $order->agent->referral_code)
+                : redirect()->route('home');
 
-            if (!$order) {
-                Log::error('Order not found for callback', ['reference' => $reference]);
-                return redirect()->route('home')
-                    ->with('error', 'Order not found. Please contact support with reference: ' . $reference);
-            }
+            return $route->with($type, $message);
+        };
 
-            $redirectAfter = function (string $type, string $message) use ($order) {
-                $route = ($order->agent_id && $order->agent)
-                    ? redirect()->route('agent.referral', $order->agent->referral_code)
-                    : redirect()->route('home');
+        if ($data['status'] === 'success') {
 
-                return $route->with($type, $message);
-            };
-
-            if ($data['status'] === 'success') {
-
-                // Already fully processed — just redirect
-                if ($order->payment_status === 'success') {
-                    return $redirectAfter(
-                        'info',
-                        'Payment already confirmed! Your order is being processed.'
-                    );
-                }
-
-                // Mark payment success
-                $order->update([
-                    'payment_status'    => 'success',
-                    'payment_reference' => $reference,
-                ]);
-
-                Log::info('Payment confirmed via callback', [
-                    'order_id'     => $order->id,
-                    'order_number' => $order->order_number,
-                    'amount'       => $order->price,
-                    'agent_id'     => $order->agent_id,
-                    'agent_profit' => $order->agent_profit,
-                ]);
-
-                // ✅ Trigger Nagonu delivery via callback
-                // The webhook will also try — the payment_status === 'success' check
-                // inside handleChargeSuccess prevents double-processing
-                $this->deliverOrder($order);
-
+            // Already fully processed — just redirect
+            if ($order->payment_status === 'success') {
                 return $redirectAfter(
-                    'success',
-                    'Payment successful! Your data will be delivered to '
-                        . $order->beneficiary_number
-                        . ' shortly. Order #' . $order->order_number . ' is being processed.'
+                    'info',
+                    'Payment already confirmed! Your order is being processed.'
                 );
             }
 
-            if ($order->payment_status === 'pending') {
-                $order->update(['payment_status' => 'failed']);
-            }
-
-            return $redirectAfter(
-                'error',
-                'Payment was not successful. Please try again or contact support if you were debited.'
-            );
-
-        } catch (Exception $e) {
-            Log::error('Payment callback error', [
-                'error'     => $e->getMessage(),
-                'reference' => $reference,
+            // ✅ Capture all Paystack details — same as webhook does
+            $order->update([
+                'payment_status'    => 'success',
+                'payment_reference' => $reference,
+                'receipt_number'    => $data['receipt_number'] ?? null,
+                'payment_channel'   => $data['channel'] ?? null,
+                'payment_fees'      => isset($data['fees'])
+                                        ? $this->paystack->convertFromKobo($data['fees'])
+                                        : null,
+                'paid_at'           => isset($data['paid_at'])
+                                        ? \Carbon\Carbon::parse($data['paid_at'])
+                                        : now(),
+                'payment_message'   => $data['message'] ?? null,
+                'customer_email'    => $data['customer']['email'] ?? null,
             ]);
 
-            return redirect()->route('home')
-                ->with('error', 'Error processing payment. Please contact support with reference: ' . $reference);
+            Log::info('Payment confirmed via callback', [
+                'order_id'     => $order->id,
+                'order_number' => $order->order_number,
+                'amount'       => $order->price,
+                'channel'      => $data['channel'] ?? null,
+                'fees'         => $data['fees'] ?? null,
+                'receipt'      => $data['receipt_number'] ?? null,
+                'agent_id'     => $order->agent_id,
+                'agent_profit' => $order->agent_profit,
+            ]);
+
+            $this->deliverOrder($order);
+
+            return $redirectAfter(
+                'success',
+                'Payment successful! Your data will be delivered to '
+                    . $order->beneficiary_number
+                    . ' shortly. Order #' . $order->order_number . ' is being processed.'
+            );
         }
+
+        if ($order->payment_status === 'pending') {
+            $order->update(['payment_status' => 'failed']);
+        }
+
+        return $redirectAfter(
+            'error',
+            'Payment was not successful. Please try again or contact support if you were debited.'
+        );
+
+    } catch (Exception $e) {
+        Log::error('Payment callback error', [
+            'error'     => $e->getMessage(),
+            'reference' => $reference,
+        ]);
+
+        return redirect()->route('home')
+            ->with('error', 'Error processing payment. Please contact support with reference: ' . $reference);
     }
+}
 
     /**
      * Shared delivery method — called by both callback and webhook

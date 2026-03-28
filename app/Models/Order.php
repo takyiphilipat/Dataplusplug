@@ -29,6 +29,13 @@ class Order extends Model
         'delivery_response',
         'delivered_at',
         'nagonu_reference_id',
+        'payment_channel',
+        'payment_fees',
+        'receipt_number',
+        'paid_at',
+        'payment_message',
+        'customer_email',
+
     ];
 
     /**
@@ -39,9 +46,11 @@ class Order extends Model
     protected $casts = [
         'price' => 'decimal:2',
         'agent_profit' => 'decimal:2',
+         'payment_fees' => 'decimal:2', // Cast payment_fees as decimal
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
         'delivered_at' => 'datetime',
+        'paid_at'      => 'datetime', 
 
     ];
 

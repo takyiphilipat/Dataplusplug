@@ -72,6 +72,19 @@ class ComplaintsTable
                     ->placeholder('—')
                     ->searchable(),
 
+
+                    TextColumn::make('payment_time')
+                        ->label('Payment Time')
+                        ->placeholder('—')
+                        ->toggleable(),
+
+                        TextColumn::make('receipt_number')
+                            ->label('Receipt')
+                            ->copyable()
+                            ->placeholder('—')
+                            ->toggleable(),
+
+
                 TextColumn::make('created_at')
                     ->label('Submitted')
                     ->since()

@@ -9,6 +9,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 use Filament\Tables;
 use Filament\Resources\Resource;
+use Filament\Tables\Columns\TextColumn;
 use Illuminate\Database\Eloquent\Builder;
 use BackedEnum;
 
@@ -59,6 +60,24 @@ class OrderResource extends Resource
                     ->searchable()
                     ->copyable()
                     ->icon('heroicon-o-phone'),
+
+                TextColumn::make('payment_channel')
+                ->label('Channel')
+                ->badge()
+                ->color(fn ($state) => match($state) {
+                    'mobile_money' => 'success',
+                    'card'         => 'info',
+                    default        => 'gray',
+                }),
+
+            
+
+            TextColumn::make('receipt_number')
+                ->label('Receipt')
+                ->copyable(),
+
+
+
 
                 Tables\Columns\TextColumn::make('category.name')
                     ->label('Network')

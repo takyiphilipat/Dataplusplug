@@ -72,7 +72,6 @@ class PaystackWebhookController extends Controller
 
             if (empty($reference)) return;
 
-            // ✅ Eager load product — needed by NagonuService::sendOrder()
             $order = Order::with('product')->where('order_number', $reference)->first();
 
             if (!$order) {
@@ -80,10 +79,7 @@ class PaystackWebhookController extends Controller
                 return;
             }
 
-            // Already payment-processed — check if delivery also needs to run
             if ($order->payment_status === 'success') {
-                // Payment already marked — but maybe delivery wasn't triggered yet
-                // (e.g. callback failed before reaching Nagonu)
                 if (!in_array($order->delivery_status, ['processing', 'delivered'])) {
                     Log::info('Payment already confirmed, retrying delivery via webhook', [
                         'order_id'        => $order->id,
@@ -94,7 +90,6 @@ class PaystackWebhookController extends Controller
                 return;
             }
 
-            // Amount mismatch check
             if (abs($order->price - $amount) > 0.01) {
                 Log::error('Amount mismatch', [
                     'order_id' => $order->id,
@@ -104,15 +99,27 @@ class PaystackWebhookController extends Controller
                 return;
             }
 
-            // Mark payment success
             $order->update([
                 'payment_status'    => 'success',
                 'payment_reference' => $reference,
+                'receipt_number'    => $data['receipt_number'] ?? null,
+                'payment_channel'   => $data['channel'] ?? null,
+                'payment_fees'      => isset($data['fees'])
+                                        ? $this->paystack->convertFromKobo($data['fees'])
+                                        : null,
+                'paid_at'           => isset($data['paid_at'])
+                                        ? \Carbon\Carbon::parse($data['paid_at'])
+                                        : now(),
+                'payment_message'   => $data['message'] ?? null,
+                'customer_email'    => $data['customer']['email'] ?? null,
             ]);
 
             Log::info('Payment confirmed via webhook', [
                 'order_id' => $order->id,
                 'amount'   => $amount,
+                'channel'  => $data['channel'] ?? null,
+                'fees'     => $data['fees'] ?? null,
+                'receipt'  => $data['receipt_number'] ?? null,
             ]);
 
             $this->deliverDataToCustomer($order);
@@ -125,8 +132,6 @@ class PaystackWebhookController extends Controller
     protected function deliverDataToCustomer(Order $order): void
     {
         try {
-            // ✅ Idempotency guard — whichever fires first (callback or webhook) wins
-            // If callback already triggered delivery, webhook silently skips
             if (in_array($order->delivery_status, ['processing', 'delivered'])) {
                 Log::info('Delivery already triggered, webhook skipping', [
                     'order_id'        => $order->id,
