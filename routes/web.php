@@ -91,6 +91,36 @@ Route::get('/sync-nagonu-orders-987654', function () {
 
 
 
+// Category image upload — bypasses Livewire temp storage
+Route::post('/admin/upload-category-image', function (\Illuminate\Http\Request $request) {
+    // Must be logged in and admin
+    if (!auth()->check() || !auth()->user()->is_admin) {
+        abort(403);
+    }
+
+    $request->validate([
+        'image' => ['required', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:10240'],
+    ]);
+
+    $file     = $request->file('image');
+    $filename = now()->timestamp . '_' . preg_replace('/[^a-zA-Z0-9._-]/', '_', $file->getClientOriginalName());
+    $dest     = public_path('assets/images/categories');
+
+    if (!file_exists($dest)) {
+        mkdir($dest, 0755, true);
+    }
+
+    $file->move($dest, $filename);
+
+    return response()->json([
+        'success'  => true,
+        'filename' => $filename,
+        'url'      => asset('assets/images/categories/' . $filename),
+    ]);
+})->middleware(['web', 'auth']);
+
+
+
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
