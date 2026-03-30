@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Illuminate\Http\Response;
 
 class RegisteredUserController extends Controller
 {
@@ -27,99 +28,105 @@ class RegisteredUserController extends Controller
     }
 
     // Step 2: Validate form, send OTP, store data in session
-    public function store(Request $request): RedirectResponse
-    {
-        $request->validate([
-            'first_name' => ['required', 'string', 'max:255'],
-            'last_name'  => ['required', 'string', 'max:255'],
-            'avatar'     => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:204800'],
-            'name'       => ['required', 'string', 'max:255', 'unique:' . User::class, 'regex:/^\S*$/'],
-            'email'      => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
-            'mobile'     => ['required', 'string', 'size:10', 'regex:/^0[0-9]{9}$/', 'unique:' . User::class],
-            'password'   => ['required', 'confirmed',
-                \Illuminate\Validation\Rules\Password::min(8)
-                    ->mixedCase()
-                    ->numbers()
-                    ->symbols()
-                    ->uncompromised(),
-            ],
-        ], [
-            'first_name.required' => 'First name is required.',
-            'last_name.required'  => 'Last name is required.',
-            'name.required'       => 'Username is required.',
-            'name.unique'         => 'This username is already taken.',
-            'name.regex'          => 'Username cannot contain spaces.',
-            'email.required'      => 'Email address is required.',
-            'email.email'         => 'Please enter a valid email address.',
-            'email.unique'        => 'This email is already registered.',
-            'mobile.required'     => 'Mobile number is required.',
-            'mobile.size'         => 'Mobile number must be exactly 10 digits.',
-            'mobile.regex'        => 'Mobile number must start with 0 and contain only digits.',
-            'mobile.unique'       => 'This mobile number is already registered.',
-            'password.required'   => 'Password is required.',
-            'password.confirmed'  => 'Passwords do not match.',
-            'avatar.image'        => 'The avatar must be an image file.',
-            'avatar.mimes'        => 'The avatar must be a jpeg, png, jpg, gif, or webp.',
-            'avatar.max'          => 'The avatar may not be greater than 200 MB.',
-        ]);
+// Step 2: Validate form, send OTP, store data in session
+public function store(Request $request): RedirectResponse
+{
+    $request->validate([
+        'first_name' => ['required', 'string', 'max:255'],
+        'last_name'  => ['required', 'string', 'max:255'],
+        'avatar'     => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:204800'],
+        'name'       => ['required', 'string', 'max:255', 'unique:' . User::class, 'regex:/^\S*$/'],
+        'email'      => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
+        'mobile'     => ['required', 'string', 'size:10', 'regex:/^0[0-9]{9}$/', 'unique:' . User::class],
+        'password'   => ['required', 'confirmed',
+            \Illuminate\Validation\Rules\Password::min(8)
+                ->mixedCase()
+                ->numbers()
+                ->symbols()
+                ->uncompromised(),
+        ],
+    ], [
+        'first_name.required' => 'First name is required.',
+        'last_name.required'  => 'Last name is required.',
+        'name.required'       => 'Username is required.',
+        'name.unique'         => 'This username is already taken.',
+        'name.regex'          => 'Username cannot contain spaces.',
+        'email.required'      => 'Email address is required.',
+        'email.email'         => 'Please enter a valid email address.',
+        'email.unique'        => 'This email is already registered.',
+        'mobile.required'     => 'Mobile number is required.',
+        'mobile.size'         => 'Mobile number must be exactly 10 digits.',
+        'mobile.regex'        => 'Mobile number must start with 0 and contain only digits.',
+        'mobile.unique'       => 'This mobile number is already registered.',
+        'password.required'   => 'Password is required.',
+        'password.confirmed'  => 'Passwords do not match.',
+        'avatar.image'        => 'The avatar must be an image file.',
+        'avatar.mimes'        => 'The avatar must be a jpeg, png, jpg, gif, or webp.',
+        'avatar.max'          => 'The avatar may not be greater than 200 MB.',
+    ]);
 
-        // Rate limit OTP sending per email
-        $rateLimitKey = 'reg-otp-send:' . $request->email;
-        if (RateLimiter::tooManyAttempts($rateLimitKey, 3)) {
-            $seconds = RateLimiter::availableIn($rateLimitKey);
-            return back()->withErrors([
-                'email' => "Too many attempts. Try again in {$seconds} seconds."
-            ])->withInput();
-        }
-        RateLimiter::hit($rateLimitKey, 60);
-
-        // Handle avatar upload temporarily
-        $avatarPath = null;
-        if ($request->hasFile('avatar')) {
-            $file      = $request->file('avatar');
-            $filename  = Str::random(20) . '.' . $file->getClientOriginalExtension();
-            $destination = public_path('images/avatars/tmp');
-            if (!File::exists($destination)) {
-                File::makeDirectory($destination, 0755, true);
-            }
-            $file->move($destination, $filename);
-            $avatarPath = $filename;
-        }
-
-        // Generate and hash OTP
-        $otp = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
-
-        // Store all registration data in session
-        session([
-            'reg_data' => [
-                'first_name' => $request->first_name,
-                'last_name'  => $request->last_name,
-                'name'       => $request->name,
-                'email'      => $request->email,
-                'mobile'     => $request->mobile,
-                'password'   => Hash::make($request->password),
-                'avatar'     => $avatarPath,
-            ],
-            'reg_otp'            => Hash::make($otp),
-            'reg_otp_expires_at' => now()->addMinutes(10)->timestamp,
-            'reg_email'          => $request->email,
-        ]);
-
-        // Send OTP
-       Mail::to($request->email)->send(new RegistrationOtpMail($otp));
-
-        return redirect()->route('register.verify.form')
-            ->with('status', 'A verification code has been sent to ' . $request->email);
+    // Rate limit OTP sending per email
+    $rateLimitKey = 'reg-otp-send:' . $request->email;
+    if (RateLimiter::tooManyAttempts($rateLimitKey, 3)) {
+        $seconds = RateLimiter::availableIn($rateLimitKey);
+        return back()->withErrors([
+            'email' => "Too many attempts. Try again in {$seconds} seconds."
+        ])->withInput();
     }
+    RateLimiter::hit($rateLimitKey, 60);
+
+    // Handle avatar upload temporarily
+    $avatarPath = null;
+    if ($request->hasFile('avatar')) {
+        $file        = $request->file('avatar');
+        $filename    = Str::random(20) . '.' . $file->getClientOriginalExtension();
+        $destination = public_path('images/avatars/tmp');
+        if (!File::exists($destination)) {
+            File::makeDirectory($destination, 0755, true);
+        }
+        $file->move($destination, $filename);
+        $avatarPath = $filename;
+    }
+
+    // Generate OTP
+    $otp = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+
+    // Store session data using explicit put() calls
+    session()->put('reg_data', [
+        'first_name' => $request->first_name,
+        'last_name'  => $request->last_name,
+        'name'       => $request->name,
+        'email'      => $request->email,
+        'mobile'     => $request->mobile,
+        'password'   => Hash::make($request->password),
+        'avatar'     => $avatarPath,
+    ]);
+    session()->put('reg_otp',            Hash::make($otp));
+    session()->put('reg_otp_expires_at', now()->addMinutes(10)->timestamp);
+    session()->put('reg_email',          $request->email);
+
+    // Send OTP
+    Mail::to($request->email)->send(new RegistrationOtpMail($otp));
+
+    // Force session write to disk before redirect
+    session()->save();
+
+    return redirect()->route('register.verify.form')
+        ->with('status', 'A verification code has been sent to ' . $request->email);
+}
 
     // Step 3: Show OTP verification form
-    public function showVerifyForm(): View|RedirectResponse
-    {
-        if (!session('reg_email')) {
-            return redirect()->route('register');
-        }
-        return view('auth.verify-registration-otp');
+  public function showVerifyForm(): View|RedirectResponse|Response
+{
+    if (!session('reg_email')) {
+        return redirect()->route('register');
     }
+
+    return response(view('auth.verify-registration-otp'))
+        ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+        ->header('Pragma', 'no-cache')
+        ->header('Expires', '0');
+}
 
     // Step 4: Verify OTP and create account
     public function verifyAndRegister(Request $request): RedirectResponse

@@ -83,13 +83,32 @@ Route::get('/seed-nagonu-normali', function () {
 
 
 
+Route::get('/session-test', function () {
+    session()->put('test_key', 'hello');
+    session()->save();
+    return redirect('/session-check');
+});
+
+Route::get('/session-check', function () {
+    return response()->json([
+        'test_key'    => session('test_key'),
+        'session_id'  => session()->getId(),
+        'driver'      => config('session.driver'),
+        'all'         => session()->all(),
+    ]);
+});
+
+
+
 //cons jobs
 Route::get('/sync-nagonu-orders-987654', function () {
     Artisan::call('nagonu:sync-orders');
     return Artisan::output() ?: 'Sync complete.';
 });
 
-
+Route::get('/csrf-refresh', function () {
+    return response()->json(['token' => csrf_token()]);
+});
 
 // Category image upload — bypasses Livewire temp storage
 Route::post('/admin/upload-category-image', function (\Illuminate\Http\Request $request) {
@@ -128,8 +147,6 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__.'/auth.php';
-
-
 
 Route::prefix('/{referralCode}')
     ->where(['referralCode' => '[A-Za-z0-9_]+'])
