@@ -168,7 +168,7 @@
                     <div class="row form-group">
             <div class="col-md-12 mb-3 mb-md-0">
                 <label class="text-black" for="password">Password</label>
-                
+
                 <div class="password-wrapper">
                     <input
                         type="password"
@@ -178,7 +178,7 @@
                     placeholder="Password"
                     required
                     autocomplete="new-password">
-                
+
                 <span class="password-toggle-icon" onclick="togglePasswordVisibility('password', this)">
                     <i class="fas fa-eye"></i>
                 </span>
@@ -186,7 +186,7 @@
 
             @error('password')
                 <div class="text-danger small mt-2 d-flex align-items-start">
-                    <i class="fas fa-exclamation-circle me-2 mt-1"></i> 
+                    <i class="fas fa-exclamation-circle me-2 mt-1"></i>
                     <span>{{ $message }}</span>
                 </div>
             @enderror

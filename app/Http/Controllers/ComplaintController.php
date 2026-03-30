@@ -28,12 +28,8 @@ class ComplaintController extends Controller
      */
     public function store(Request $request)
     {
-        // ✅ Combine hour + minute into a single time field
-        if ($request->payment_time_hour && $request->payment_time_minute) {
-            $request->merge([
-                'payment_time' => $request->payment_time_hour . ':' . $request->payment_time_minute
-            ]);
-        }
+        
+
 
         // ✅ Validate input
         $validated = $request->validate([

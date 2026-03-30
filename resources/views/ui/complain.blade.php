@@ -1,4 +1,19 @@
 {{-- resources/views/ui/complain.blade.php --}}
+
+<style>
+    .complaint-form .form-control,
+    .complaint-form .form-select,
+    .complaint-form .btn {
+        border-radius: 50px !important;
+        padding-left: 1.2rem;
+        padding-right: 1.2rem;
+    }
+
+    .complaint-form textarea.form-control {
+        border-radius: 1.2rem !important;
+    }
+</style>
+
 <div class="section">
     <div class="container">
         <div class="row">
@@ -10,14 +25,12 @@
                         <h4 class="mb-2">Open Hours:</h4>
                         <p>Monday - Sunday<br>24/7</p>
                     </div>
-                   <div class="phone mt-4">
-                        <i class="fab fa-whatsapp"style="color:#25D366;"></i>
+                    <div class="phone mt-4">
+                        <i class="fab fa-whatsapp" style="color:#25D366;"></i>
                         <h4 class="mb-2">WhatsApp:</h4>
                         <p>
-                            <!-- Click to call -->
                             <a href="https://wa.me/233247836454">+233 24 783 6454</a>
                             <br>
-                            <!-- Click to WhatsApp -->
                             <a href="https://wa.me/233247836454" target="_blank">Chat on WhatsApp</a>
                         </p>
                     </div>
@@ -25,7 +38,7 @@
             </div>
 
             <!-- Complaint Form -->
-            <div class="col-lg-8" data-aos="fade-up" data-aos-delay="200">
+            <div class="col-lg-8 complaint-form" data-aos="fade-up" data-aos-delay="200">
 
                 @if(session('success'))
                     <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -80,51 +93,32 @@
                             @enderror
                         </div>
 
-                        {{-- — Time of Payment --}}
-
-                    <div class="col-12 mb-3">
-                        <label class="form-label text-muted small">
-                            Time of Payment <span class="text-muted">(optional — approximate is fine)</span>
-                        </label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="bi bi-clock"></i></span>
-                            <select name="payment_time_hour"
-                                    class="form-select @error('payment_time') is-invalid @enderror">
-                                <option value="" disabled selected>Hour</option>
-                                @for($h = 0; $h < 24; $h++)
-                                    <option value="{{ str_pad($h, 2, '0', STR_PAD_LEFT) }}"
-                                        {{ old('payment_time_hour') == str_pad($h, 2, '0', STR_PAD_LEFT) ? 'selected' : '' }}>
-                                        {{ str_pad($h, 2, '0', STR_PAD_LEFT) }}:00
-                                        ({{ $h < 12 ? ($h == 0 ? '12 AM' : $h . ' AM') : ($h == 12 ? '12 PM' : ($h - 12) . ' PM') }})
-                                    </option>
-                                @endfor
-                            </select>
-                            <select name="payment_time_minute"
-                                    class="form-select @error('payment_time') is-invalid @enderror">
-                                <option value="" disabled selected>Minute</option>
-                                @foreach(['00', '15', '30', '45'] as $min)
-                                    <option value="{{ $min }}"
-                                        {{ old('payment_time_minute') == $min ? 'selected' : '' }}>
-                                        :{{ $min }}
-                                    </option>
-                                @endforeach
-                            </select>
+                        {{-- Time of Payment --}}
+                        <div class="col-12 mb-3">
+                            <label class="form-label text-muted small">
+                                Time of Payment <span class="text-muted">(optional — approximate is fine)</span>
+                            </label>
+                            <input
+                                type="time"
+                                name="payment_time"
+                                class="form-control @error('payment_time') is-invalid @enderror"
+                                value="{{ old('payment_time') }}"
+                            />
+                            <small class="text-muted">
+                                <i class="bi bi-info-circle"></i> Approximate time is fine
+                            </small>
+                            @error('payment_time')
+                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                            @enderror
                         </div>
-                        <small class="text-muted">
-                            <i class="bi bi-info-circle"></i> Approximate time is fine
-                        </small>
-                        @error('payment_time')
-                            <div class="invalid-feedback d-block">{{ $message }}</div>
-                        @enderror
-                    </div>
 
-                    {{-- — Receipt Number --}}
+                        {{-- Receipt Number --}}
                         <div class="col-12 mb-3">
                             <input
                                 type="text"
                                 name="receipt_number"
                                 class="form-control @error('receipt_number') is-invalid @enderror"
-                                placeholder="Receipt Number (optional — from your payment confirmation)"
+                                placeholder="Transaction ID (optional — from your payment confirmation)"
                                 value="{{ old('receipt_number') }}"
                             />
                             @error('receipt_number')
@@ -132,18 +126,19 @@
                             @enderror
                         </div>
 
+                        {{-- Order Number --}}
                         <div class="col-12 mb-3">
-                        <input
-                            type="text"
-                            name="order_number"
-                            class="form-control @error('order_number') is-invalid @enderror"
-                            placeholder="Order ID (e.g. ORD-ABC1234567) — optional"
-                            value="{{ old('order_number') }}"
-                        />
-                        @error('order_number')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
+                            <input
+                                type="text"
+                                name="order_number"
+                                class="form-control @error('order_number') is-invalid @enderror"
+                                placeholder="Order ID (e.g. ORD-ABC1234567) — optional"
+                                value="{{ old('order_number') }}"
+                            />
+                            @error('order_number')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
 
                         {{-- Category --}}
                         <div class="col-12 mb-3">
@@ -201,6 +196,7 @@
                         <div class="col-12">
                             <button type="submit" class="btn btn-primary">Submit Complaint</button>
                         </div>
+
                     </div>
                 </form>
             </div>
@@ -230,8 +226,8 @@
 
             productSelect.innerHTML = '<option value="" disabled selected>Select a Product</option>';
             data.forEach(product => {
-                const opt      = document.createElement('option');
-                opt.value      = product.id;
+                const opt       = document.createElement('option');
+                opt.value       = product.id;
                 opt.textContent = product.name;
                 if (preselectId && String(product.id) === String(preselectId)) {
                     opt.selected = true;

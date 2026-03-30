@@ -81,7 +81,7 @@ Route::get('/seed-nagonu-normali', function () {
     return 'Nagonu Normal packages seeded successfully!';
 });
 
-//test route for dashboard
+
 
 //cons jobs
 Route::get('/sync-nagonu-orders-987654', function () {
