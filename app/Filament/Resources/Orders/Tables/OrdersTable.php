@@ -66,9 +66,10 @@ class OrdersTable
                     default        => 'gray',
                 }),
 
-              
+
                 TextColumn::make('receipt_number')
                     ->label('Receipt')
+                     ->searchable()
                     ->copyable(),
 
 

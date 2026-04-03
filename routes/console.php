@@ -8,5 +8,5 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-
 Schedule::command('nagonu:sync-orders')->everyFiveMinutes();
+Schedule::command('orders:sync-pending-payments')->everyFiveMinutes();

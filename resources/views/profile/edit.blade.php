@@ -534,7 +534,6 @@
 
                 <form method="post" action="{{ route('profile.update') }}" enctype="multipart/form-data">
                     @csrf
-                    @method('patch')
 
                     {{-- Avatar upload --}}
                     <div class="avatar-upload-row">
