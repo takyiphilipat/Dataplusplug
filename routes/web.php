@@ -62,24 +62,6 @@ Route::get('/clear-cache-987654', function () {
     return 'Cache cleared successfully!';
 });
 
-Route::get('/seed-nagonu-987654', function () {
-    Artisan::call('db:seed', [
-        '--class' => 'Database\\Seeders\\NagonuPackagesSeeder',
-        '--force' => true
-    ]);
-
-    return 'Nagonu packages seeded successfully!';
-});
-
-
-Route::get('/seed-nagonu-normali', function () {
-    Artisan::call('db:seed', [
-        '--class' => 'Database\\Seeders\\NagonuNormalSeeder',
-        '--force' => true, // allow running in production
-    ]);
-
-    return 'Nagonu Normal packages seeded successfully!';
-});
 
 
 
@@ -101,10 +83,16 @@ Route::get('/session-check', function () {
 
 
 //cons jobs
-Route::get('/sync-nagonu-orders-987654', function () {
+Route::get('/run-scheduler-987654', function () {
     Artisan::call('nagonu:sync-orders');
-    return Artisan::output() ?: 'Sync complete.';
+    $output1 = Artisan::output();
+
+    Artisan::call('orders:sync-pending-payments');
+    $output2 = Artisan::output();
+
+    return $output1 . $output2 ?: 'Sync complete.';
 });
+
 
 Route::get('/csrf-refresh', function () {
     return response()->json(['token' => csrf_token()]);
