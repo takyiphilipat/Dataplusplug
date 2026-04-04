@@ -5,37 +5,15 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <!-- CSP -->
-        <meta http-equiv="Content-Security-Policy" content="
-            default-src 'self';
-            script-src 'self' 'unsafe-inline' 'unsafe-eval'
-                https://www.googletagmanager.com
-                https://www.google-analytics.com
-                https://cdn.jsdelivr.net
-                https://cdnjs.cloudflare.com;
-            style-src 'self' 'unsafe-inline'
-                https://fonts.googleapis.com
-                https://cdn.jsdelivr.net
-                https://cdnjs.cloudflare.com;
-            font-src 'self'
-                https://fonts.gstatic.com
-                https://cdnjs.cloudflare.com
-                data:;
-            img-src 'self' data: https:;
-            connect-src 'self'
-                https://www.google-analytics.com
-                https://vjaydataplus.store;
-            frame-src 'none';
-            object-src 'none';
-        ">
-
         <title>@yield('title', 'VjayDataPlus - Affordable Data Bundles in Ghana')</title>
 
+        <!-- SEO -->
         <meta name="description" content="VjayDataPlus - Buy affordable data bundles in Ghana. Fast, reliable and secure data top-up for MTN, Vodafone, AirtelTigo and more.">
         <meta name="keywords" content="data bundles Ghana, buy data Ghana, MTN data, Vodafone data, AirtelTigo data, cheap data Ghana, VjayDataPlus">
         <meta name="author" content="VjayDataPlus">
         <meta name="robots" content="index, follow">
 
+        <!-- Open Graph (WhatsApp/Facebook previews) -->
         <meta property="og:title" content="VjayDataPlus - Affordable Data Bundles in Ghana">
         <meta property="og:description" content="Buy affordable data bundles in Ghana. Fast, reliable and secure.">
         <meta property="og:url" content="https://vjaydataplus.store">
@@ -88,6 +66,7 @@
         @include('ui.widget')
         @include('ui.agent-modal')
 
+        <!-- Page Content -->
         <main>
             {{ $slot }}
         </main>

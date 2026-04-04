@@ -50,28 +50,6 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
                 fn () => new HtmlString('
-                    <meta http-equiv="Content-Security-Policy" content="
-                        default-src \'self\';
-                        script-src \'self\' \'unsafe-inline\' \'unsafe-eval\'
-                            https://www.googletagmanager.com
-                            https://www.google-analytics.com
-                            https://cdn.jsdelivr.net;
-                        style-src \'self\' \'unsafe-inline\'
-                            https://fonts.googleapis.com
-                            https://cdn.jsdelivr.net
-                            https://rsms.me;
-                        font-src \'self\'
-                            https://fonts.gstatic.com
-                            https://rsms.me
-                            data:;
-                        img-src \'self\' data: https:;
-                        connect-src \'self\'
-                            https://www.google-analytics.com
-                            https://vjaydataplus.store;
-                        frame-src \'none\';
-                        object-src \'none\';
-                    ">
-
                     <style>
                         .fi-topbar {
                             background-color: rgba(239, 246, 255, 0.6) !important;
