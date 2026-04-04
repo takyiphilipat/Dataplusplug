@@ -21,6 +21,7 @@ use App\Filament\Widgets\ProductsChart;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Support\HtmlString;
 use App\Filament\Pages\ProviderBalancePage;
+
 class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
@@ -31,7 +32,6 @@ class AdminPanelProvider extends PanelProvider
             ->sidebarWidth('228px')
             ->sidebarFullyCollapsibleOnDesktop(true)
             ->path('admin')
-                       // shows /admin/login, redirects here if unauthenticated
             ->brandName(fn () => new HtmlString('<span class="sr-only"></span>'))
             ->colors([
                 'primary' => Color::Blue,
@@ -63,6 +63,15 @@ class AdminPanelProvider extends PanelProvider
                         .fi-topbar-item-button { color: #1e40af !important; }
                         .dark .fi-topbar-item-button { color: #93c5fd !important; }
                     </style>
+
+                    <!-- Google Analytics -->
+                    <script async src="https://www.googletagmanager.com/gtag/js?id=G-S0WQN1R62R"></script>
+                    <script>
+                        window.dataLayer = window.dataLayer || [];
+                        function gtag(){dataLayer.push(arguments);}
+                        gtag(\'js\', new Date());
+                        gtag(\'config\', \'G-S0WQN1R62R\');
+                    </script>
                 ')
             )
             ->databaseNotifications()
@@ -88,7 +97,7 @@ class AdminPanelProvider extends PanelProvider
                 DispatchServingFilamentEvent::class,
             ])
             ->authMiddleware([
-                Authenticate::class,   // redirects to /admin/login if not logged in
+                Authenticate::class,
             ])
             ->authGuard('web');
     }

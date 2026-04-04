@@ -13,8 +13,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->trustProxies(at: '*'); 
-          TrackReferralCode::class;// 👈 Separate call
+        $middleware->trustProxies(at: '*');
+          TrackReferralCode::class;//
 
         $middleware->validateCsrfTokens(except: [
             'webhook/paystack',

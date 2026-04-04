@@ -5,16 +5,26 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
-        <meta name="description" content="" />
-        <meta name="keywords" content="bootstrap, bootstrap5" />
+        <title>@yield('title', 'VjayDataPlus - Affordable Data Bundles in Ghana')</title>
+
+        <!-- SEO -->
+        <meta name="description" content="VjayDataPlus - Buy affordable data bundles in Ghana. Fast, reliable and secure data top-up for MTN, Vodafone, AirtelTigo and more.">
+        <meta name="keywords" content="data bundles Ghana, buy data Ghana, MTN data, Vodafone data, AirtelTigo data, cheap data Ghana, VjayDataPlus">
+        <meta name="author" content="VjayDataPlus">
+        <meta name="robots" content="index, follow">
+
+        <!-- Open Graph (WhatsApp/Facebook previews) -->
+        <meta property="og:title" content="VjayDataPlus - Affordable Data Bundles in Ghana">
+        <meta property="og:description" content="Buy affordable data bundles in Ghana. Fast, reliable and secure.">
+        <meta property="og:url" content="https://vjaydataplus.store">
+        <meta property="og:type" content="website">
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-        <!-- Font Awesome - UPDATED TO LATEST VERSION -->
+        <!-- Font Awesome -->
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
         <!-- Bootstrap CSS -->
@@ -32,6 +42,16 @@
         <link rel="stylesheet" href="{{ asset('assets/css/aos.css') }}" />
         <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}" />
 
+        <!-- Google Analytics -->
+        @if(config('app.env') === 'production')
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-S0WQN1R62R"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-S0WQN1R62R');
+        </script>
+        @endif
     </head>
     <body>
         <div id="overlayer"></div>
@@ -41,13 +61,8 @@
             </div>
         </div>
 
-
-
-
-
-    @include('ui.mainnav')
-
-         @include('ui.mobnav')
+        @include('ui.mainnav')
+        @include('ui.mobnav')
         @include('ui.widget')
         @include('ui.agent-modal')
 
@@ -64,10 +79,6 @@
         <script src="{{ asset('assets/js/aos.js') }}"></script>
         <script src="{{ asset('assets/js/navbar.js') }}"></script>
         <script src="{{ asset('assets/js/counter.js') }}"></script>
-       <script src="{{ asset('assets/js/custom.js') }}" defer></script>
-
-
-
-
+        <script src="{{ asset('assets/js/custom.js') }}" defer></script>
     </body>
 </html>

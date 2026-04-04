@@ -26,7 +26,7 @@ class AgentPanelProvider extends PanelProvider
     {
         return $panel
             ->id('agent')
-            ->path('agent')                     
+            ->path('agent')
             ->brandName(fn () => new HtmlString('<span class="sr-only"></span>'))
             ->databaseNotifications()
             ->databaseNotificationsPolling('30s')
@@ -65,6 +65,15 @@ class AgentPanelProvider extends PanelProvider
                         .fi-topbar-item-button { color: #1e40af !important; }
                         .dark .fi-topbar-item-button { color: #93c5fd !important; }
                     </style>
+
+                    <!-- Google Analytics -->
+                    <script async src="https://www.googletagmanager.com/gtag/js?id=G-S0WQN1R62R"></script>
+                    <script>
+                        window.dataLayer = window.dataLayer || [];
+                        function gtag(){dataLayer.push(arguments);}
+                        gtag(\'js\', new Date());
+                        gtag(\'config\', \'G-S0WQN1R62R\');
+                    </script>
                 ')
             )
             ->discoverResources(in: app_path('Filament/Agent/Resources'), for: 'App\\Filament\\Agent\\Resources')
@@ -88,7 +97,7 @@ class AgentPanelProvider extends PanelProvider
                 DispatchServingFilamentEvent::class,
             ])
             ->authMiddleware([
-                Authenticate::class,   // redirects to /agent/login if not logged in
+                Authenticate::class,
             ])
             ->authGuard('web');
     }
