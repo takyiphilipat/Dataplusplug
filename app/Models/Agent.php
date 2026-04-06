@@ -75,4 +75,11 @@ public function pendingWithdrawal()
 {
     return $this->hasOne(WithdrawalRequest::class)->where('status', 'pending')->latest();
 }
+
+public function gifts()
+{
+    return $this->hasMany(AgentGift::class);
+}
+
+
 }

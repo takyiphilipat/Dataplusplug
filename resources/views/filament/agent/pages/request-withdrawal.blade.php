@@ -7,6 +7,10 @@
     $totalPaid = \App\Models\WithdrawalRequest::where('agent_id', $agentId)
         ->where('status', 'approved')
         ->sum('amount');
+     $giftHistory = \App\Models\AgentGift::where('agent_id', $agentId)
+    ->latest()
+    ->take(5)
+    ->get();
 @endphp
 
 <x-filament-panels::page>
@@ -319,6 +323,38 @@
             </div>
         </div>
     </div>
+
+
+    <div class="wd-card">
+    <div class="wd-card-body">
+        <div class="wd-section-heading">
+            🎁 Recent Gifts
+        </div>
+
+        <div class="wd-history-list">
+            @forelse($giftHistory as $gift)
+                <div class="wd-history-item">
+                    <div>
+                        <div class="wd-history-amount text-green-600">
+                            + GHS {{ number_format($gift->amount, 2) }}
+                        </div>
+                        <div class="wd-history-meta">
+                            {{ $gift->note ?? 'Admin Gift' }}
+                        </div>
+                        <div class="wd-history-meta">
+                            {{ $gift->created_at->format('d M, Y') }}
+                        </div>
+                    </div>
+                    <span class="wd-badge wd-badge-approved">Gift</span>
+                </div>
+            @empty
+                <div class="wd-empty">
+                    No gifts yet
+                </div>
+            @endforelse
+        </div>
+    </div>
+</div>
 
     {{-- ── Main 2-col Grid ── --}}
     <div class="wd-row">

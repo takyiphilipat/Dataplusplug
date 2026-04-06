@@ -43,9 +43,14 @@ class RequestWithdrawal extends Page implements HasForms
         $agent = auth()->user()->agent;
         if (!$agent) return;
 
-        $this->totalEarnings = (float) Order::where('agent_id', $agent->id)
-            ->where('payment_status', 'success')
-            ->sum('agent_profit');
+
+            $profit = (float) Order::where('agent_id', $agent->id)
+        ->where('payment_status', 'success')
+        ->sum('agent_profit');
+
+    $gifts = (float) $agent->gifts()->sum('amount');
+
+    $this->totalEarnings = $profit + $gifts;
 
         $this->pendingAmount = (float) WithdrawalRequest::where('agent_id', $agent->id)
             ->where('status', 'pending')
@@ -113,7 +118,7 @@ class RequestWithdrawal extends Page implements HasForms
                     ->numeric()
                     ->required()
                     ->minValue(20) // Minimum withdrawal amount
-                    ->maxValue($this->availableToWithdraw)
+                    ->maxValue(fn () => $this->availableToWithdraw)
                     ->prefix('GHS')
                     ->helperText('Maximum: GHS ' . number_format($this->availableToWithdraw, 2)),
             ])

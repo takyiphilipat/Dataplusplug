@@ -80,7 +80,7 @@ class OrdersTable
 
                 TextColumn::make('payment_reference')
                     ->searchable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->toggleable(isToggledHiddenByDefault: false),
 
                 TextColumn::make('nagonu_reference_id')
                     ->label('Nagonu Ref')
@@ -117,8 +117,8 @@ class OrdersTable
 
                 TextColumn::make('created_at')
                     ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->sortable(),
+
 
                 TextColumn::make('updated_at')
                     ->dateTime()

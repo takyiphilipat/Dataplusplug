@@ -32,9 +32,9 @@ class AgentStatsOverview extends BaseWidget
             ->count('beneficiary_number');
 
         // --- 2. EARNINGS CALCULATIONS ---
-        $totalEarnings = (float) Order::where('agent_id', $agent->id)
-            ->where('payment_status', 'success')
-            ->sum('agent_profit');
+       $totalEarnings = (float) Order::where('agent_id', $agent->id)
+    ->where('payment_status', 'success')
+    ->sum('agent_profit');
 
         // --- 3. WITHDRAWAL CALCULATIONS ---
         $totalWithdrawn = (float) WithdrawalRequest::where('agent_id', $agent->id)
@@ -52,6 +52,10 @@ class AgentStatsOverview extends BaseWidget
         $rejectedCount = WithdrawalRequest::where('agent_id', $agent->id)
             ->where('status', 'rejected')
             ->count();
+
+                    // Add gifts
+            $totalGifts = (float) $agent->gifts()->sum('amount');
+            $totalEarnings += $totalGifts;
 
         // --- 4. BALANCE CALCULATION ---
         // Formula: Total Profit - (Money already paid out + Money currently in pending queue)
@@ -86,11 +90,11 @@ class AgentStatsOverview extends BaseWidget
                 ->descriptionIcon('heroicon-o-currency-dollar')
                 ->chart($last7DaysEarnings)
                 ->color('primary'),
-                
+
 
             // ROW 2: Financials
             Stat::make('Available to Withdraw', 'GHS ' . number_format($availableToWithdraw, 2))
-                ->description('Current wallet balance')
+                ->description('Current wallet balance (including gifts)')
                 ->descriptionIcon('heroicon-o-wallet')
                 ->chart($last7DaysEarnings)
                 ->color('success'),
