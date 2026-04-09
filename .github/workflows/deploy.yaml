@@ -1,4 +1,4 @@
-name: Deploy to InfinityFree
+name: Deploy to VPS
 
 on:
   push:
@@ -8,146 +8,28 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 30000
-
 
     steps:
-      # -----------------------------
-      # 1️⃣ Checkout the repository
-      # -----------------------------
       - name: 📦 Checkout Code
         uses: actions/checkout@v4
 
-      # -----------------------------
-      # 2️⃣ Setup PHP
-      # -----------------------------
-      - name: 🐘 Setup PHP
-        uses: shivammathur/setup-php@v2
+      - name: 🔑 Setup SSH
+        uses: webfactory/ssh-agent@v0.9.0
         with:
-          php-version: '8.3'
-          extensions: mbstring, bcmath, curl, xml, pdo_mysql
-          tools: composer:v2
+          ssh-private-key: ${{ secrets.VPS_SSH_KEY }}
 
-      # -----------------------------
-      # 3️⃣ Cache Composer dependencies
-      # -----------------------------
-      - name: 📥 Cache Composer Dependencies
-        uses: actions/cache@v3
-        with:
-          path: vendor
-          key: ${{ runner.os }}-composer-${{ hashFiles('composer.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-composer-
-
-      # -----------------------------
-      # 4️⃣ Install Composer dependencies
-      # -----------------------------
-      - name: 🎼 Install Composer Dependencies
-        run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
-
-      # -----------------------------
-      # 5️⃣ Ensure storage directories exist
-      # -----------------------------
-      - name: 📁 Ensure Storage Folder Exists
+      - name: 🚀 Deploy to VPS
         run: |
-          # Create main storage folders if missing
-          mkdir -p storage/app/public
-          mkdir -p storage/framework/cache/data
-          mkdir -p storage/framework/sessions
-          mkdir -p storage/framework/views
-          mkdir -p storage/logs
-          mkdir -p bootstrap/cache
+          ssh -o StrictHostKeyChecking=no ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} << 'EOF'
+            cd /var/www/vjaydataplus
+            git pull origin main
+            docker compose up -d --build
+            docker compose exec -T app php artisan migrate --force
+            docker compose exec -T app php artisan config:cache
+            docker compose exec -T app php artisan route:cache
+            docker compose exec -T app php artisan view:cache
+            echo "✅ Deployment complete!"
+          EOF
 
-          # Ensure empty directories are tracked by Git
-          find storage -type d -exec touch {}/.gitkeep \;
-
-      # -----------------------------
-              # Setup Node
-      - name: 🟢 Setup Node
-        uses: actions/setup-node@v4.0.2
-        with:
-          node-version: 20
-
-      # Install NPM packages
-      - name: 📦 Install NPM dependencies
-        run: npm install
-
-      # Build assets
-      - name: 🏗 Build frontend assets
-        run: npm run build
-      # -----------------------------
-
-
-      # -----------------------------
-      # 7️⃣ Optimize Laravel
-      # -----------------------------
-      - name: ⚡ Optimize Laravel
-        run: |
-          php artisan config:cache
-          php artisan route:cache
-          php artisan view:cache
-
-      # -----------------------------
-      # 8️⃣ Deploy Laravel core files
-      # -----------------------------
-      - name: 📤 Deploy Laravel Core Files
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.4
-        with:
-          server: ${{ secrets.FTP_HOST }}
-          username: ${{ secrets.FTP_USER }}
-          password: ${{ secrets.FTP_PASS }}
-          server-dir: /vjaydataplus.store/htdocs/laravel/
-          local-dir: ./
-
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/public/**
-            **/node_modules/**
-            **/tests/**
-            **/.env
-            **/.env.example
-            **/README.md
-            **/storage/logs/*
-            **/storage/framework/cache/data/*
-            **/storage/framework/sessions/*
-            **/storage/framework/views/*
-            vendor/**
-          dangerous-clean-slate: false
-
-      # -----------------------------
-      # 9️⃣ Deploy public folder (includes storage)
-      # -----------------------------
-      - name: 📤 Deploy Public Files (includes storage)
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.4
-        with:
-          server: ${{ secrets.FTP_HOST }}
-          username: ${{ secrets.FTP_USER }}
-          password: ${{ secrets.FTP_PASS }}
-          server-dir: /vjaydataplus.store/htdocs/
-          local-dir: ./public/
-          exclude: |
-            **/.git*
-            **/.gitignore
-            index.php
-          dangerous-clean-slate: false
-
-      # -----------------------------
-      # 🔟 Deployment complete
-      # -----------------------------
-      - name: ✅ Deployment Complete
-        run: |
-          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-          echo "✅ Deployment complete!"
-          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-          echo ""
-          echo "📁 Deployed to:"
-          echo "   /vjaydataplus.store/htdocs/         → Public files + storage"
-          echo "   /vjaydataplus.store/htdocs/laravel/ → Laravel core"
-          echo ""
-          echo "🌐 Site: https://vjaydataplus.store"
-          echo ""
-          echo "⚠️  Post-deployment steps:"
-          echo "   1. Verify .env file exists on server"
-          echo "   2. Check storage folder permissions (755)"
-          echo "   3. Delete cached config if needed"
+      - name: ✅ Done
+        run: echo "Deployed to https://vjaydataplus.store"
