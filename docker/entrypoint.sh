@@ -1,37 +1,35 @@
-[supervisord]
-nodaemon=true
-logfile=/var/log/supervisor/supervisord.log
-pidfile=/var/run/supervisord.pid
+#!/bin/bash
 
-[program:php-fpm]
-command=php-fpm
-autostart=true
-autorestart=true
-stderr_logfile=/var/log/supervisor/php-fpm.err.log
-stdout_logfile=/var/log/supervisor/php-fpm.out.log
+set -e
 
-[program:nginx]
-command=nginx -g "daemon off;"
-autostart=true
-autorestart=true
-stderr_logfile=/var/log/supervisor/nginx.err.log
-stdout_logfile=/var/log/supervisor/nginx.out.log
+echo "Starting VjayDataPlus..."
 
-[program:laravel-worker]
-process_name=%(program_name)s_%(process_num)02d
-command=php /var/www/html/artisan queue:work --sleep=3 --tries=3 --max-time=3600
-autostart=true
-autorestart=true
-stopasgroup=true
-killasgroup=true
-numprocs=2
-redirect_stderr=true
-stdout_logfile=/var/www/html/storage/logs/worker.log
-stopwaitsecs=3600
+# Wait for database to be ready
+echo "Waiting for database connection..."
+until php artisan db:show --json > /dev/null 2>&1; do
+    echo "Database not ready yet, waiting..."
+    sleep 3
+done
+echo "Database connected!"
 
-[program:laravel-scheduler]
-command=bash -c "while true; do php /var/www/html/artisan schedule:run >> /var/www/html/storage/logs/scheduler.log 2>&1; sleep 60; done"
-autostart=true
-autorestart=true
-redirect_stderr=true
-stdout_logfile=/var/www/html/storage/logs/scheduler.log
+# Run migrations
+echo "Running migrations..."
+php artisan migrate --force
+
+# Clear and cache config
+echo "Optimizing application..."
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+php artisan event:cache
+
+# Set storage permissions
+chown -R www-data:www-data /var/www/html/storage
+chmod -R 775 /var/www/html/storage
+chmod -R 775 /var/www/html/bootstrap/cache
+
+# Create storage link
+php artisan storage:link 2>/dev/null || true
+
+echo "Starting services..."
+exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf
