@@ -25,12 +25,7 @@ RUN docker-php-ext-install \
     pcntl \
     bcmath \
     gd \
-    zip \
-    xml \
-    dom \
-    ctype \
-    fileinfo \
-    tokenizer
+    zip
 
 # Install Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
