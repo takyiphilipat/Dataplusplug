@@ -132,7 +132,7 @@
                                 type="text"
                                 name="order_number"
                                 class="form-control @error('order_number') is-invalid @enderror"
-                                placeholder="Order ID (e.g. ORD-ABC1234567) — optional"
+                                placeholder="Order ID (e.g. ORD-ABC123) — optional"
                                 value="{{ old('order_number') }}"
                             />
                             @error('order_number')
