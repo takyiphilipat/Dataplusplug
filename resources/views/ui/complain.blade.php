@@ -185,7 +185,7 @@
                                 name="message"
                                 class="form-control @error('message') is-invalid @enderror"
                                 rows="7"
-                                placeholder="Describe your complaint in detail..."
+                                placeholder="Describe your complain in detail."
                                 required
                             >{{ old('message') }}</textarea>
                             @error('message')
