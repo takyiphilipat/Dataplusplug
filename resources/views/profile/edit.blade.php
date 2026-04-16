@@ -683,11 +683,26 @@ function previewAvatar(event) {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = function(e) {
+        // Main form preview
         const img = document.getElementById('avatar-preview-img');
         const placeholder = document.getElementById('avatar-placeholder');
         img.src = e.target.result;
         img.style.display = 'block';
         if (placeholder) placeholder.style.display = 'none';
+
+        // Sidebar avatar sync
+        const sidebarImg = document.querySelector('.sidebar-avatar');
+        const sidebarPlaceholder = document.querySelector('.sidebar-avatar-placeholder');
+        if (sidebarImg) {
+            sidebarImg.src = e.target.result;
+        } else if (sidebarPlaceholder) {
+            // No img tag exists yet — swap placeholder for a real img
+            const newImg = document.createElement('img');
+            newImg.src = e.target.result;
+            newImg.alt = 'avatar';
+            newImg.className = 'sidebar-avatar';
+            sidebarPlaceholder.replaceWith(newImg);
+        }
     };
     reader.readAsDataURL(file);
 }

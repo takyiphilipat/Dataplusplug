@@ -38,4 +38,4 @@ jobs:
           EOF
 
       - name: ✅ Done
-        run: echo "Deployed to https://vjaydataplus.store"
+        run: echo "Deployed to VPS!"
