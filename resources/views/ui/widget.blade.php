@@ -1,5 +1,4 @@
-<!-- Mobile Bottom Navigation Widget -->
-<!-- Add this before closing </body> tag or create as ui/mobile-nav-widget.blade.php -->
+
 
 <nav class="mobile-bottom-nav">
 
@@ -19,7 +18,7 @@
     <a href="{{ route('contact') }}"
        class="nav-item {{ request()->routeIs('contact') ? 'active' : '' }}">
         <i class="fas fa-headset"></i>
-        <span>Contact</span>
+        <span>Complain</span>
     </a>
 
     @guest
@@ -227,7 +226,7 @@
 
 </style>
 
-<!-- Optional: JavaScript to add active class based on current page -->
+
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     // Get current page URL

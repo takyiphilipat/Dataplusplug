@@ -44,7 +44,7 @@
           </li>
 
           <li class="{{ request()->routeIs('contact', 'agent.contact') ? 'active' : '' }}">
-            <a href="{{ $contactUrl }}">Contact Us</a>
+            <a href="{{ $contactUrl }}">Complain</a>
           </li>
 
           <li class="{{ request()->routeIs('search', 'agent.search') ? 'active' : '' }}">
