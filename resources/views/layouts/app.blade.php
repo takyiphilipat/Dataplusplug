@@ -41,7 +41,8 @@
         <link rel="stylesheet" href="{{ asset('assets/css/tiny-slider.css') }}" />
         <link rel="stylesheet" href="{{ asset('assets/css/aos.css') }}" />
         <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}" />
-
+        <link rel="stylesheet" href="{{ asset('assets/css/lite.css') }}" />
+        
         <!-- Google Analytics -->
         @if(config('app.env') === 'production')
         <script async src="https://www.googletagmanager.com/gtag/js?id=G-S0WQN1R62R"></script>

@@ -181,6 +181,7 @@
                 </div>
             </div>
 
+
             {{-- JavaScript for this modal --}}
             @push('scripts')
             <script>
@@ -243,22 +244,7 @@
             </div>
         @endforelse
 
-        {{-- Optional Afa Registration --}}
-        @if(empty($hideAfa) || $hideAfa === false)
-            <a href="#" class="category-card category-active">
-                <div class="category-img-box">
-                    <img src="{{ asset('assets/images/categories/mtnafa-logo.webp') }}"
-                         alt="Afa Registration"
-                         loading="lazy">
-                </div>
-                <div class="category-info">
-                    <h3>Afa Registration</h3>
-                    <div class="cat-bottom">
-                        <span class="cat-badge in-stock">Coming Soon</span>
-                    </div>
-                </div>
-            </a>
-        @endif
+        @include('ui.afa')
 
     </div>
 </section>

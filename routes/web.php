@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Artisan;
 use App\Http\Controllers\ComplaintController;
 use App\Models\Category;
+use App\Http\Controllers\AfaController;
 
 use App\Http\Controllers\SearchController;
 
@@ -125,6 +126,20 @@ Route::post('/admin/upload-category-image', function (\Illuminate\Http\Request $
         'url'      => asset('assets/images/categories/' . $filename),
     ]);
 })->middleware(['web', 'auth']);
+
+
+///afa routes
+
+
+
+// Standard AFA registration
+Route::post('/afa/register',           [AfaController::class, 'store'])->name('afa.store');
+Route::get('/afa/callback',            [AfaController::class, 'callback'])->name('afa.callback');
+
+// Agent-referred AFA registration
+Route::post('/afa/register/{referralCode}', [AfaController::class, 'store'])->name('agent.afa.store');
+
+
 
 
 

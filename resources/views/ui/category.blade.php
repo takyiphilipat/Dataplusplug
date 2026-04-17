@@ -234,22 +234,7 @@
             </div>
         @endforelse
 
-        {{-- Optional Afa Registration --}}
-        @if(empty($hideAfa) || $hideAfa === false)
-            <a href="#" class="category-card category-active">
-                <div class="category-img-box">
-                    <img src="{{ asset('assets/images/categories/mtnafa-logo.webp') }}"
-                         alt="Afa Registration"
-                         loading="lazy">
-                </div>
-                <div class="category-info">
-                    <h3>Afa Registration</h3>
-                    <div class="cat-bottom">
-                        <span class="cat-badge in-stock">Coming Soon</span>
-                    </div>
-                </div>
-            </a>
-        @endif
+       @include('ui.afa')
 
     </div>
 </section>
@@ -267,324 +252,62 @@
             }, 5000);
         });
     });
+
+
+
+
 </script>
 @endpush
 
 
 
-<style>
 
-.category-section {
-    padding: 50px 20px;
-    text-align: center;
-}
 
-.category-title {
-    font-size: 36px;
-    font-weight: 700;
-    color: #000000;
-    margin-bottom: 20px;
-}
 
-.category-subtitle {
-    font-size: 18px;
-    color: #666;
-    margin-bottom: 40px;
-    padding: 0 15px;
-}
 
-/* ===================================
-   RESPONSIVE GRID SYSTEM - FIXED
-   =================================== */
+    @push('scripts')
+    <script>
+        (function () {
+            'use strict';
 
-.category-grid {
-    display: grid;
-    gap: 30px;
-    width: 100%;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 15px;
-}
+            const form     = document.getElementById('afaForm');
+            const phoneInput = document.getElementById('afaPhone');
+            const cardInput  = document.getElementById('afaGhanaCard');
 
-/* Desktop - 4 columns */
-@media (min-width: 1200px) {
-    .category-grid {
-        grid-template-columns: repeat(4, 1fr);
-        gap: 30px;
-    }
-}
+            // Strip non-digits from phone
+            if (phoneInput) {
+                phoneInput.addEventListener('input', function () {
+                    this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);
+                });
+            }
 
-/* Large Tablets/Small Desktop - 3 columns */
-@media (min-width: 992px) and (max-width: 1199px) {
-    .category-grid {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 25px;
-    }
-}
+            // Auto-uppercase Ghana card + insert dashes loosely
+            if (cardInput) {
+                cardInput.addEventListener('input', function () {
+                    this.value = this.value.toUpperCase();
+                });
+            }
 
-/* Tablets - 2 columns */
-@media (min-width: 768px) and (max-width: 991px) {
-    .category-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 25px;
-    }
-}
+            // Bootstrap validation
+            if (form) {
+                form.addEventListener('submit', function (e) {
+                    if (!form.checkValidity()) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                    }
+                    form.classList.add('was-validated');
+                });
+            }
 
-/* All Mobile Devices - 2 columns */
-@media (max-width: 767px) {
-    .category-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 15px;
-        padding: 0 10px;
-    }
-}
+            // Re-open modal if validation errors exist for AFA fields
+            @if($errors->hasAny(['name','phone_number','date_of_birth','location','ghana_card_number']))
+                document.addEventListener('DOMContentLoaded', function () {
+                    const modal = new bootstrap.Modal(document.getElementById('afaModal'));
+                    modal.show();
+                });
+            @endif
+        })();
+    </script>
+    @endpush
 
-/* ===================================
-   CATEGORY CARD STYLING - CONSISTENT SHAPES
-   =================================== */
 
-.category-card {
-    background: #ffffff;
-    border-radius: 16px;
-    box-shadow: 0 6px 22px rgba(0,0,0,0.08);
-    padding: 30px 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    text-align: center;
-    transition: all 0.3s ease;
-    text-decoration: none;
-    /* Force consistent height */
-    min-height: 220px;
-    height: 100%;
-    position: relative;
-}
-
-.category-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 12px 24px rgba(0,0,0,0.12);
-}
-
-.category-img-box {
-    width: 100px;
-    height: 100px;
-    border-radius: 50%;
-    overflow: hidden;
-    margin-bottom: 20px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #f8f9fa;
-}
-
-.category-img-box img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-}
-
-.category-info {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.category-info h3 {
-    font-size: 20px;
-    font-weight: 700;
-    color: #000000;
-    margin-bottom: 15px;
-    min-height: 28px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.cat-bottom {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    width: 100%;
-    flex-wrap: wrap;
-    margin-top: auto;
-}
-
-.cat-badge {
-    font-size: 12px;
-    font-weight: 600;
-    color: #fff;
-    padding: 6px 12px;
-    border-radius: 12px;
-    white-space: nowrap;
-}
-
-.cat-badge.in-stock {
-    background: #28a745;
-}
-
-.cat-badge.out-of-stock {
-    background: #dc3545;
-}
-
-.cat-btn {
-    font-size: 14px;
-    font-weight: 600;
-    color: #fff;
-    padding: 8px 16px;
-    border-radius: 8px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    border: none;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    white-space: nowrap;
-    text-decoration: none;
-    display: inline-block;
-}
-
-.cat-btn:hover {
-    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
-}
-
-/* ===================================
-   ACTIVE CATEGORY STYLING
-   =================================== */
-
-.category-active {
-    border: 2px solid #667eea;
-}
-
-.category-active:hover {
-    border-color: #764ba2;
-    transform: translateY(-5px);
-    box-shadow: 0 12px 24px rgba(102, 126, 234, 0.4);
-}
-
-.category-active .cat-badge.in-stock {
-    background: #28a745;
-}
-
-.category-active .cat-badge.out-of-stock {
-    background: #dc3545;
-}
-
-.category-active .cat-btn {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-}
-
-.category-active .cat-btn:hover {
-    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
-}
-
-/* ===================================
-   RESPONSIVE ADJUSTMENTS
-   =================================== */
-
-/* Tablet and below */
-@media (max-width: 991px) {
-    .category-title {
-        font-size: 32px;
-    }
-
-    .category-subtitle {
-        font-size: 16px;
-    }
-
-    .category-card {
-        padding: 25px 15px;
-        min-height: 200px;
-    }
-}
-
-/* Mobile */
-@media (max-width: 767px) {
-    .category-section {
-        padding: 40px 10px;
-    }
-
-    .category-title {
-        font-size: 28px;
-        margin-bottom: 15px;
-    }
-
-    .category-subtitle {
-        font-size: 15px;
-        margin-bottom: 30px;
-    }
-
-    .category-card {
-        padding: 20px 15px;
-        min-height: 200px;
-    }
-
-    .category-img-box {
-        width: 80px;
-        height: 80px;
-        margin-bottom: 12px;
-    }
-
-    .category-info h3 {
-        font-size: 16px;
-        margin-bottom: 10px;
-        min-height: 22px;
-    }
-
-    .cat-bottom {
-        gap: 8px;
-    }
-
-    .cat-badge {
-        font-size: 10px;
-        padding: 4px 8px;
-    }
-
-    .cat-btn {
-        font-size: 12px;
-        padding: 6px 12px;
-    }
-}
-
-/* Very small devices */
-@media (max-width: 400px) {
-    .category-title {
-        font-size: 24px;
-    }
-
-    .category-subtitle {
-        font-size: 14px;
-    }
-
-    .category-card {
-        padding: 18px 12px;
-    }
-
-    .category-img-box {
-        width: 70px;
-        height: 70px;
-        margin-bottom: 10px;
-    }
-
-    .category-info h3 {
-        font-size: 15px;
-    }
-
-    .cat-badge {
-        font-size: 9px;
-        padding: 4px 6px;
-    }
-
-    .cat-btn {
-        font-size: 11px;
-        padding: 5px 10px;
-    }
-}
-
-</style>

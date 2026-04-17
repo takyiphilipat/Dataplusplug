@@ -116,9 +116,11 @@
                         <div class="row mt-4">
                             <div class="col-md-12 text-center">
                                 <p class="mb-0">
-                                    Don't have an account?
-                                    <a href="#" onclick="event.preventDefault(); openAgentModal();" class="text-primary font-weight-bold">
-                                        Create Account
+                                   Want to become An Agent?
+                                   <a href="#"
+                                    onclick="event.preventDefault(); openAgentModal();"
+                                    style="display:block; padding:10px 16px; background-color:#007bff; color:#fff; font-weight:600; border-radius:6px; text-decoration:none;">
+                                    Create Account
                                     </a>
                                 </p>
                             </div>
