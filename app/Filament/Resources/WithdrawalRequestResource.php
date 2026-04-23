@@ -52,6 +52,19 @@ public static function table(Table $table): Table
                 ->weight('bold')
                 ->color('success'),
 
+            Tables\Columns\TextColumn::make('charge_amount')
+            ->label('Charge (10%)')
+            ->money('GHS')
+            ->sortable()
+            ->color('danger'),
+
+        Tables\Columns\TextColumn::make('net_amount')
+            ->label('Net Payout')
+            ->money('GHS')
+            ->sortable()
+            ->weight('bold')
+            ->color('success'),
+
             Tables\Columns\TextColumn::make('mobile_number')
                 ->label('MoMo Number')
                 ->description('Payout line')

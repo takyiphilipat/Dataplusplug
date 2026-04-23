@@ -1,5 +1,9 @@
-@php $afaPrice = \App\Models\Setting::get('afa_price', '17.00'); @endphp
-        @if(empty($hideAfa) || $hideAfa === false)
+@php
+    // If agent page passes $agentAfaPrice, use it. Otherwise use system default.
+    $afaPrice = $agentAfaPrice ?? \App\Models\Setting::get('afa_price', '13.00');
+@endphp
+
+@if(empty($hideAfa) || $hideAfa === false)
 
         {{-- Card --}}
         <a href="javascript:void(0);"
@@ -101,7 +105,7 @@
     <div class="mb-3">
                 <label for="afaDob" class="form-label fw-semibold">
                     <i class="bi bi-calendar-fill text-primary me-1"></i>
-                    Date of Birth <span class="text-danger">*</span>
+                    Date of Birth <span class="text-danger">optional</span>
                 </label>
         <input type="date"
             class="form-control form-control-lg @error('date_of_birth') is-invalid @enderror"
@@ -109,7 +113,7 @@
             name="date_of_birth"
             max="{{ now()->subDay()->format('Y-m-d') }}"
             value="{{ old('date_of_birth') }}"
-            required>
+            >
         <div class="invalid-feedback">Please enter your date of birth.</div>
     </div>
 
@@ -117,7 +121,7 @@
             <div class="mb-3">
                 <label for="afaLocation" class="form-label fw-semibold">
                     <i class="bi bi-geo-alt-fill text-primary me-1"></i>
-                    Location <span class="text-danger">*</span>
+                    Location <span class="text-danger">optional</span>
                 </label>
                 <input type="text"
                     class="form-control form-control-lg @error('location') is-invalid @enderror"
@@ -125,7 +129,7 @@
                     name="location"
                     placeholder="e.g. Accra, Kumasi..."
                     value="{{ old('location') }}"
-                    required>
+                   >
                 <div class="invalid-feedback">Please enter your location.</div>
             </div>
 
@@ -133,7 +137,7 @@
             <div class="mb-4">
                 <label for="afaGhanaCard" class="form-label fw-semibold">
                     <i class="bi bi-credit-card-2-front-fill text-primary me-1"></i>
-                    Ghana Card Number <span class="text-danger">*</span>
+                    Ghana Card Number <span class="text-danger">optional</span>
                 </label>
                 <input type="text"
                     class="form-control form-control-lg @error('ghana_card_number') is-invalid @enderror"
@@ -142,7 +146,7 @@
                     placeholder="GHA-XXXXXXXX-X"
                     value="{{ old('ghana_card_number') }}"
                     style="text-transform:uppercase;"
-                    required>
+                    >
                 <div class="invalid-feedback">Format must be GHA-XXXXXXXX-X.</div>
                 <small class="text-muted">
                     <i class="bi bi-info-circle"></i> Format: GHA-XXXXXXXX-X
@@ -152,10 +156,14 @@
                             <div class="afa-price-box rounded-3 p-3 mb-4 d-flex justify-content-between align-items-center"
                                 style="background: linear-gradient(135deg,#f0f4ff,#f8f0ff); border:1.5px solid #c5ceff;">
                                 <div>
-                                    <div class="fw-bold text-dark" style="font-size:15px;"> *1848# to check afa status after 24hr</div>
-                                
+                                    <div class="fw-bold text-dark" style="font-size:15px;">
+                                        <i class="bi bi-phone-fill text-primary me-1"></i>
+                                        Dial <strong>*1848#</strong> to check AFA status after 24hrs
+                                    </div>
                                 </div>
-                             r
+                                <div class="fw-bold fs-5" style="color:#2563eb;">
+                                    GHS {{ number_format($afaPrice, 2) }}
+                                </div>
                             </div>
 
                             {{-- Actions --}}

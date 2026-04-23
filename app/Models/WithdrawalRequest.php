@@ -10,17 +10,20 @@ class WithdrawalRequest extends Model
     protected $fillable = [
         'agent_id',
         'amount',
-        'mobile_number', // <--- Add this line here!
         'status',
         'notes',
         'requested_at',
         'processed_at',
+         'charge_amount',
+          'net_amount',   
     ];
 
     protected $casts = [
         'requested_at' => 'datetime',
         'processed_at' => 'datetime',
         'amount' => 'decimal:2',
+          'charge_amount' => 'decimal:2',
+       'net_amount'    => 'decimal:2',
     ];
 
     public function agent(): BelongsTo

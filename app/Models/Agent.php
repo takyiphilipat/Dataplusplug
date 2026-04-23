@@ -11,10 +11,12 @@ class Agent extends Model
         'user_id',
         'referral_code',
         'is_active',
+         'afa_price',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
+            'afa_price' => 'decimal:2',
     ];
 
     // Auto-generate referral code when creating agent
@@ -41,6 +43,16 @@ protected static function booted()
 
         return $code;
     }
+
+
+    public function getAfaPrice(): float
+{
+    if ($this->afa_price !== null) {
+        return (float) $this->afa_price;
+    }
+
+    return (float) \App\Models\Setting::get('afa_price', 13.00);
+}
 
     public function user()
     {

@@ -3,21 +3,27 @@
 namespace App\Filament\Pages;
 
 use App\Models\Afa;
+use App\Models\Setting;
 use Filament\Pages\Page;
 use Filament\Tables\Table;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
-use Filament\Actions\Action;        // ← this is the correct one
+use Filament\Actions\Action;
 use Filament\Notifications\Notification;
+use Filament\Schemas\Schema;
+use Filament\Schemas\Contracts\HasSchemas;
+use Filament\Schemas\Concerns\InteractsWithSchemas;
+use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Section;
+use Illuminate\Support\Facades\Cache;
 use BackedEnum;
 use UnitEnum;
 
-
-class ManageAfaRegistrations extends Page implements HasTable
+class ManageAfaRegistrations extends Page implements HasTable, HasSchemas
 {
-    use InteractsWithTable;
+    use InteractsWithTable, InteractsWithSchemas;
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-identification';
     protected static ?string $navigationLabel = 'AFA Registrations';
@@ -26,6 +32,53 @@ class ManageAfaRegistrations extends Page implements HasTable
     protected static ?int $navigationSort = 2;
 
     protected string $view = 'filament.pages.manage-afa-registrations';
+
+    public ?string $afa_price = null;
+
+    public function mount(): void
+    {
+        $this->afa_price = Setting::get('afa_price', '13.00');
+    }
+
+    protected function getForms(): array
+    {
+        return ['priceForm'];
+    }
+
+    public function priceForm(Schema $schema): Schema
+    {
+        return $schema
+            ->components([
+                Section::make('Base AFA Registration Price')
+                    ->description('This is the minimum price customers pay. Agents can set prices above this to earn profit.')
+                    ->icon('heroicon-o-tag')
+                    ->schema([
+                        TextInput::make('afa_price')
+                            ->label('Base Price (GHS)')
+                            ->numeric()
+                            ->prefix('GHS')
+                            ->minValue(1)
+                            ->step(0.01)
+                            ->required()
+                            ->helperText('Current price: GHS ' . number_format(Setting::get('afa_price', 13.00), 2)),
+                    ]),
+            ]);
+    }
+
+    public function savePrice(): void
+    {
+        $data = $this->priceForm->getState();
+
+        Setting::set('afa_price', $data['afa_price']);
+        Cache::forget('setting_afa_price');
+
+        $this->afa_price = $data['afa_price'];
+
+        Notification::make()
+            ->title('Base AFA price updated to GHS ' . number_format($data['afa_price'], 2))
+            ->success()
+            ->send();
+    }
 
     public function table(Table $table): Table
     {
@@ -58,15 +111,35 @@ class ManageAfaRegistrations extends Page implements HasTable
                     ->label('Location')
                     ->searchable(),
 
+                TextColumn::make('referral_code')
+                    ->label('Agent')
+                    ->searchable()
+                    ->badge()
+                    ->color('warning')
+                    ->default('Direct'),
+
+                TextColumn::make('base_price')
+                    ->label('Base Price')
+                    ->money('GHS')
+                    ->sortable()
+                    ->color('gray'),
+
+                TextColumn::make('amount')
+                    ->label('Paid')
+                    ->money('GHS')
+                    ->sortable(),
+
+                TextColumn::make('agent_profit')
+                    ->label('Agent Profit')
+                    ->money('GHS')
+                    ->color('success')
+                    ->default('GHS 0.00'),
+
                 TextColumn::make('date_of_birth')
                     ->label('Date of Birth')
                     ->date('d M Y')
-                    ->sortable(),
-
-                TextColumn::make('amount')
-                    ->label('Amount')
-                    ->money('GHS')
-                    ->sortable(),
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 TextColumn::make('payment_status')
                     ->label('Payment')

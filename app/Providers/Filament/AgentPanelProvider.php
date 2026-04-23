@@ -19,6 +19,8 @@ use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Support\HtmlString;
+use App\Filament\Agent\Pages\ManageAfaPrice;
+use App\Filament\Agent\Pages\ViewWithdrawalDetail;
 
 class AgentPanelProvider extends PanelProvider
 {
@@ -80,6 +82,8 @@ class AgentPanelProvider extends PanelProvider
             ->discoverPages(in: app_path('Filament/Agent/Pages'), for: 'App\\Filament\\Agent\\Pages')
             ->pages([
                 Pages\Dashboard::class,
+                ManageAfaPrice::class,
+                ViewWithdrawalDetail::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Agent/Widgets'), for: 'App\\Filament\\Agent\\Widgets')
             ->widgets([

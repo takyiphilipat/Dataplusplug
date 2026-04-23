@@ -19,30 +19,47 @@ class AfaController extends Controller
         $validated = $request->validate([
             'name'              => ['required', 'string', 'max:100'],
             'phone_number'      => ['required', 'regex:/^0[0-9]{9}$/'],
-            'date_of_birth'     => ['required', 'date', 'before:today'],
-            'location'          => ['required', 'string', 'max:100'],
-            'ghana_card_number' => ['required', 'regex:/^GHA-[A-Z0-9]{9}-[0-9]$/i'],
+            'date_of_birth'     => ['nullable', 'date', 'before:today'],
+            'location'          => ['nullable', 'string', 'max:100'],
+            'ghana_card_number' => ['nullable', 'regex:/^GHA-[A-Z0-9]{9}-[0-9]$/i'],
         ]);
 
-        // Pull price from settings (admin-controlled)
-        $amount = (float) Setting::get('afa_price', 13.00);
+        // Always get base price first
+        $basePrice   = (float) Setting::get('afa_price', 13.00);
+        $amount      = $basePrice;
+        $agentProfit = 0;
+
+        // If coming via agent link, use agent's custom price
+        if ($referralCode) {
+            $agent = \App\Models\Agent::where('referral_code', $referralCode)
+                ->where('is_active', true)
+                ->first();
+
+            if ($agent) {
+                $amount      = $agent->getAfaPrice();
+                $agentProfit = max(0, $amount - $basePrice);
+            }
+        }
 
         $reference = 'AFA-' . strtoupper(Str::random(12));
 
         $afa = Afa::create([
             'name'                => $validated['name'],
             'phone_number'        => $validated['phone_number'],
-            'date_of_birth'       => $validated['date_of_birth'],
-            'location'            => $validated['location'],
-            'ghana_card_number'   => strtoupper($validated['ghana_card_number']),
+            'date_of_birth'       => $validated['date_of_birth'] ?? null,
+            'location'            => $validated['location'] ?? null,
+            'ghana_card_number'   => isset($validated['ghana_card_number'])
+                                        ? strtoupper($validated['ghana_card_number'])
+                                        : null,
             'amount'              => $amount,
+            'base_price'          => $basePrice,
+            'agent_profit'        => $agentProfit,
             'paystack_reference'  => $reference,
             'payment_status'      => 'pending',
             'registration_status' => 'pending',
             'referral_code'       => $referralCode,
         ]);
 
-        // Initialise Paystack transaction
         $response = Http::withToken(config('services.paystack.secret_key'))
             ->post('https://api.paystack.co/transaction/initialize', [
                 'email'        => config('services.paystack.merchant_email'),
@@ -55,31 +72,16 @@ class AfaController extends Controller
                     'name'          => $afa->name,
                     'phone_number'  => $afa->phone_number,
                     'custom_fields' => [
-                        [
-                            'display_name'  => 'Service',
-                            'variable_name' => 'service',
-                            'value'         => 'AFA Registration',
-                        ],
-                        [
-                            'display_name'  => 'Phone',
-                            'variable_name' => 'phone',
-                            'value'         => $afa->phone_number,
-                        ],
+                        ['display_name' => 'Service', 'variable_name' => 'service', 'value' => 'AFA Registration'],
+                        ['display_name' => 'Phone',   'variable_name' => 'phone',   'value' => $afa->phone_number],
                     ],
                 ],
             ]);
 
         if (! $response->successful() || ! $response->json('status')) {
-            Log::error('Paystack AFA init failed', [
-                'afa_id' => $afa->id,
-                'body'   => $response->body(),
-            ]);
-
+            Log::error('Paystack AFA init failed', ['afa_id' => $afa->id, 'body' => $response->body()]);
             $afa->update(['payment_status' => 'failed']);
-
-            return back()
-                ->withInput()
-                ->with('error', 'Payment initialisation failed. Please try again.');
+            return back()->withInput()->with('error', 'Payment initialisation failed. Please try again.');
         }
 
         return redirect($response->json('data.authorization_url'));
@@ -102,7 +104,6 @@ class AfaController extends Controller
 
         if (! $response->successful()) {
             Log::error('Paystack AFA verify failed', ['reference' => $reference]);
-
             return redirect()->route('home')
                 ->with('error', 'Could not verify your payment. Please contact support.');
         }
@@ -117,22 +118,29 @@ class AfaController extends Controller
                 ->with('error', 'Registration record not found. Please contact support.');
         }
 
+        // Helper — smart redirect based on referral code
+        $redirectTo = fn(string $flash, string $msg) =>
+            ($afa->referral_code
+                ? redirect()->route('agent.referral', $afa->referral_code)
+                : redirect()->route('home')
+            )->with($flash, $msg);
+
         // Guard — don't re-process an already paid record
         if ($afa->payment_status === 'paid') {
-            return redirect()->route('home')
-                ->with('info', 'This registration has already been paid for.');
+            return $redirectTo('info', 'This registration has already been paid for.');
         }
 
         if ($status === 'success') {
             $afa->update(['payment_status' => 'paid']);
 
-            return redirect()->route('home')
-                ->with('success', "AFA Registration successful for {$afa->name}! Your registration will be completed within 24 hours.");
+            return $redirectTo(
+                'success',
+                "AFA Registration successful for {$afa->name}! Your registration will be completed within 24 hours."
+            );
         }
 
         $afa->update(['payment_status' => 'failed']);
 
-        return redirect()->route('home')
-            ->with('error', 'Payment was not successful. Please try again.');
+        return $redirectTo('error', 'Payment was not successful. Please try again.');
     }
 }

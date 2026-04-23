@@ -244,7 +244,7 @@
             </div>
         @endforelse
 
-        @include('ui.afa')
+        @include('agents.afa')
 
     </div>
 </section>

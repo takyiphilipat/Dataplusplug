@@ -21,7 +21,7 @@ use App\Filament\Widgets\ProductsChart;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Support\HtmlString;
 use App\Filament\Pages\ProviderBalancePage;
-use App\Filament\Pages\ManageSettings;
+
 use App\Filament\Pages\ManageAfaRegistrations;
 
 
@@ -81,7 +81,7 @@ class AdminPanelProvider extends PanelProvider
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->pages([
                 Dashboard::class,
-                ManageSettings::class,
+
                 ManageAfaRegistrations::class,
                 ProviderBalancePage::class,
             ])

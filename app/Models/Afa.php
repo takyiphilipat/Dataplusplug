@@ -18,6 +18,8 @@ class Afa extends Model
         'amount',
         'paystack_reference',
         'payment_status',
+          'base_price',  
+       'agent_profit',
         'registration_status',
         'referral_code',
     ];

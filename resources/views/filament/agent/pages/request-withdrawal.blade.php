@@ -367,52 +367,92 @@
             </div>
             <div class="wd-card-body">
                 <form wire:submit="submit">
-                    {{ $this->form }}
-                    <button type="submit" class="wd-submit-btn">
-                        <span class="wd-btn-icon bi-send-fill"></span>Confirm &amp; Submit
-                    </button>
-                </form>
+    {{ $this->form }}
+
+    {{-- Live Charge Breakdown --}}
+    @if($this->chargeAmount > 0)
+    <div style="background:#fff8e1; border:1.5px solid #fde68a; border-radius:0.75rem; padding:1rem 1.2rem; margin-top:1rem;">
+        <div style="font-size:0.78rem; font-weight:700; color:#92400e; margin-bottom:0.6rem; display:flex; align-items:center; gap:0.4rem;">
+            <i class="fas fa-calculator" style="color:#f59e0b;"></i>
+            Withdrawal Breakdown
+        </div>
+        <div style="display:flex; flex-direction:column; gap:0.4rem; font-size:0.82rem;">
+            <div style="display:flex; justify-content:space-between; color:#374151;">
+                <span>Amount Requested</span>
+                <span style="font-weight:600;">GHS {{ number_format((float)($this->data['amount'] ?? 0), 2) }}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; color:#dc2626;">
+                <span><i class="fas fa-minus-circle me-1"></i> Service Charge (10%)</span>
+                <span style="font-weight:600;">− GHS {{ number_format($this->chargeAmount, 2) }}</span>
+            </div>
+            <div style="border-top:1px dashed #fde68a; margin:0.3rem 0;"></div>
+            <div style="display:flex; justify-content:space-between; color:#059669;">
+                <span style="font-weight:700;"><i class="fas fa-wallet me-1"></i> You Will Receive</span>
+                <span style="font-weight:800; font-size:0.95rem;">GHS {{ number_format($this->netAmount, 2) }}</span>
+            </div>
+        </div>
+    </div>
+    @endif
+
+    <button type="submit" class="wd-submit-btn">
+        <span class="wd-btn-icon bi-send-fill"></span>Confirm &amp; Submit
+    </button>
+</form>
             </div>
         </div>
 
         {{-- History Card --}}
-        <div class="wd-card">
-            <div class="wd-card-body">
-                <div class="wd-section-heading">
-                    <span class="wd-section-heading-icon bi-clock-history"></span>
-                    Recent Activity
-                </div>
-                <div class="wd-history-list">
-                    @forelse($history as $item)
-                        @php
-                            $badgeClass = match($item->status) {
-                                'pending'  => 'wd-badge-pending',
-                                'approved' => 'wd-badge-approved',
-                                'rejected' => 'wd-badge-rejected',
-                                default    => 'wd-badge-default',
-                            };
-                        @endphp
-                        <div class="wd-history-item">
-                            <div>
-                                <div class="wd-history-amount">GHS {{ number_format($item->amount, 2) }}</div>
-                                <div class="wd-history-meta">
-                                    <span class="bi-phone"></span>{{ $item->mobile_number }}
-                                </div>
-                                <div class="wd-history-meta">
-                                    <span class="bi-calendar3"></span>{{ $item->created_at->format('d M, Y') }}
-                                </div>
-                            </div>
-                            <span class="wd-badge {{ $badgeClass }}">{{ ucfirst($item->status) }}</span>
-                        </div>
-                    @empty
-                        <div class="wd-empty">
-                            <span class="wd-empty-icon bi-inbox"></span>
-                            <span class="wd-empty-text">No withdrawal history yet.</span>
-                        </div>
-                    @endforelse
-                </div>
-            </div>
+        {{-- History Card --}}
+<div class="wd-card">
+    <div class="wd-card-body">
+        <div class="wd-section-heading">
+            <span class="wd-section-heading-icon bi-clock-history"></span>
+            Recent Activity
         </div>
+        <div class="wd-history-list">
+            @forelse($history as $item)
+                @php
+                    $badgeClass = match($item->status) {
+                        'pending'  => 'wd-badge-pending',
+                        'approved' => 'wd-badge-approved',
+                        'rejected' => 'wd-badge-rejected',
+                        default    => 'wd-badge-default',
+                    };
+                @endphp
+                <div class="wd-history-item">
+                    <div>
+                        <div class="wd-history-amount">GHS {{ number_format($item->amount, 2) }}</div>
+                        @if($item->net_amount)
+                        <div class="wd-history-meta" style="color:#16a34a;">
+                            <i class="fas fa-wallet" style="font-size:0.65rem;"></i>
+                            Receive: GHS {{ number_format($item->net_amount, 2) }}
+                        </div>
+                        @endif
+                        <div class="wd-history-meta">
+                            <span class="bi-phone"></span>{{ $item->mobile_number }}
+                        </div>
+                        <div class="wd-history-meta">
+                            <span class="bi-calendar3"></span>{{ $item->created_at->format('d M, Y') }}
+                        </div>
+                    </div>
+                    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:0.5rem;">
+                        <span class="wd-badge {{ $badgeClass }}">{{ ucfirst($item->status) }}</span>
+                        <a href="{{ route('filament.agent.pages.view-withdrawal-detail', ['id' => $item->id]) }}"
+                           style="font-size:0.7rem; color:#6b7280; display:flex; align-items:center; gap:0.25rem;
+                                  background:#f3f4f6; padding:0.25rem 0.6rem; border-radius:0.4rem; text-decoration:none;">
+                            <i class="fas fa-eye"></i> View
+                        </a>
+                    </div>
+                </div>
+            @empty
+                <div class="wd-empty">
+                    <span class="wd-empty-icon bi-inbox"></span>
+                    <span class="wd-empty-text">No withdrawal history yet.</span>
+                </div>
+            @endforelse
+        </div>
+    </div>
+</div>
 
     </div>{{-- /.wd-row --}}
 
