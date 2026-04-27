@@ -55,7 +55,7 @@
                 document.write(new Date().getFullYear());
               </script>
              <!-- #region -->Designed with love by
-             <a href="philipbuilds.page.gd">Philipbuilds</a>
+             <a href="https://philipbuilds.page.gd">Philipbuilds</a>
 
             </p>
 
