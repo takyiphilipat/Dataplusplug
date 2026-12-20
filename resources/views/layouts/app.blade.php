@@ -13,7 +13,7 @@
         <meta name="author" content="VjayDataPlus">
         <meta name="robots" content="index, follow">
 
-        <!-- Open Graph (WhatsApp/Facebook previews) -->
+        
         <meta property="og:title" content="VjayDataPlus - Affordable Data Bundles in Ghana">
         <meta property="og:description" content="Buy affordable data bundles in Ghana. Fast, reliable and secure.">
         <meta property="og:url" content="https://vjaydataplus.store">
@@ -42,7 +42,7 @@
         <link rel="stylesheet" href="{{ asset('assets/css/aos.css') }}" />
         <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}" />
         <link rel="stylesheet" href="{{ asset('assets/css/lite.css') }}" />
-        
+
         <!-- Google Analytics -->
         @if(config('app.env') === 'production')
         <script async src="https://www.googletagmanager.com/gtag/js?id=G-S0WQN1R62R"></script>

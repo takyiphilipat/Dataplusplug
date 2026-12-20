@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Complaints\Pages;
 
 use App\Filament\Resources\Complaints\ComplaintResource;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
 
@@ -14,6 +15,7 @@ class ViewComplaint extends ViewRecord
     {
         return [
             EditAction::make(),
+            DeleteAction::make(),
         ];
     }
 }

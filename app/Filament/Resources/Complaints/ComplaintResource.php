@@ -56,6 +56,8 @@ class ComplaintResource extends Resource
         return false;
     }
 
+     public static function canDelete($record): bool { return true; }
+
     public static function getPages(): array
     {
         return [
@@ -73,4 +75,7 @@ class ComplaintResource extends Resource
     {
         return 'warning';
     }
+
+
+
 }
