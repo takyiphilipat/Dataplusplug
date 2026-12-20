@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Agent extends Model
 {
@@ -91,6 +92,22 @@ public function pendingWithdrawal()
 public function gifts()
 {
     return $this->hasMany(AgentGift::class);
+}
+
+public function deductions(): HasMany
+{
+    return $this->hasMany(AgentDeduction::class);
+}
+
+public function currentBalance(): float
+{
+    $earned = $this->orders()->where('payment_status', 'success')->sum('agent_profit')
+        + $this->gifts()->sum('amount');
+
+    $spent = $this->withdrawalRequests()->whereIn('status', ['approved', 'pending'])->sum('amount')
+        + $this->deductions()->sum('amount');
+
+    return max(0, (float) $earned - (float) $spent);
 }
 
 

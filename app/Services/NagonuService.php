@@ -11,7 +11,7 @@ use Exception;
 
 class NagonuService
 {
-    protected string $baseUrl = 'https://www.nagonu.com';
+    protected string $baseUrl = 'https://nagonu.site';
     protected ?string $apiKey;
 
     public function __construct()

@@ -3,18 +3,21 @@
 namespace App\Filament\Resources\Agents\Tables;
 
 use App\Models\Agent;
+use App\Models\AgentDeduction;
+use App\Models\AgentGift;
+use App\Notifications\AgentDeductionNotification;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Textarea;
+use Filament\Notifications\Notification;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Filament\Actions\Action;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Textarea;
-use App\Models\AgentGift;
-use Filament\Actions\DeleteAction;
 
 class AgentsTable
 {
@@ -27,6 +30,7 @@ class AgentsTable
                     ->withSum('gifts as total_gifts', 'amount')
                     ->withSum(['withdrawalRequests as withdrawn_sum' => fn($q) => $q->where('status', 'approved')], 'amount')
                     ->withSum(['withdrawalRequests as pending_sum' => fn($q) => $q->where('status', 'pending')], 'amount')
+                    ->withSum('deductions as total_deductions', 'amount')
             )
             ->columns([
                 TextColumn::make('user.name')
@@ -84,7 +88,8 @@ class AgentsTable
                 TextColumn::make('current_balance')
                     ->label('Current Balance')
                     ->state(fn (Agent $record): float =>
-                        max(0, (($record->total_orders_profit ?? 0) + ($record->total_gifts ?? 0)) - (($record->withdrawn_sum ?? 0) + ($record->pending_sum ?? 0)))
+                        max(0, (($record->total_orders_profit ?? 0) + ($record->total_gifts ?? 0))
+                            - (($record->withdrawn_sum ?? 0) + ($record->pending_sum ?? 0) + ($record->total_deductions ?? 0)))
                     )
                     ->money('GHS')
                     ->color('primary')
@@ -124,20 +129,66 @@ class AgentsTable
                     ->action(function (array $data, Agent $record) {
                         $gift = AgentGift::create([
                             'agent_id' => $record->id,
-                            'amount' => $data['amount'],
-                            'note' => $data['note'] ?? null,
+                            'amount'   => $data['amount'],
+                            'note'     => $data['note'] ?? null,
                         ]);
 
-                        // Notify agent
                         $record->user->notify(new \App\Notifications\GiftReceivedNotification($gift->amount));
                     })
                     ->successNotificationTitle('Gift sent successfully 🎁'),
+
+                Action::make('debit')
+                    ->label('Debit')
+                    ->icon('heroicon-o-minus-circle')
+                    ->color('danger')
+                    ->requiresConfirmation()
+                    ->modalHeading('Deduct from Balance')
+                    ->modalDescription('This amount will be deducted from the agent\'s current balance and they will be notified.')
+                    ->form([
+                        TextInput::make('amount')
+                            ->label('Amount (GHS)')
+                            ->numeric()
+                            ->required()
+                            ->minValue(0.01),
+                        Textarea::make('reason')
+                            ->label('Reason')
+                            ->placeholder('Why is this amount being deducted?')
+                            ->required(),
+                    ])
+                    ->action(function (array $data, Agent $record) {
+                        $balance = $record->currentBalance();
+
+                        if ($data['amount'] > $balance) {
+                            Notification::make()
+                                ->title('Deduction failed')
+                                ->body('Amount exceeds the current balance of GHS ' . number_format($balance, 2) . '.')
+                                ->danger()
+                                ->send();
+
+                            return;
+                        }
+
+                        $deduction = AgentDeduction::create([
+                            'agent_id' => $record->id,
+                            'amount'   => $data['amount'],
+                            'reason'   => $data['reason'],
+                        ]);
+
+                        $record->user->notify(new AgentDeductionNotification($deduction));
+
+                        Notification::make()
+                            ->title('Deduction applied')
+                            ->body('GHS ' . number_format($deduction->amount, 2) . ' deducted from ' . $record->user->name . '.')
+                            ->success()
+                            ->send();
+                    }),
+
                 ViewAction::make(),
                 EditAction::make(),
                 DeleteAction::make()
                     ->label('Delete')
                     ->color('danger')
-                    ->icon('heroicon-o-trash')
+                    ->icon('heroicon-o-trash'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
@@ -146,6 +197,3 @@ class AgentsTable
             ]);
     }
 }
-
-
-

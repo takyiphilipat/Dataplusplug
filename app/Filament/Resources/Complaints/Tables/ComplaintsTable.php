@@ -9,6 +9,9 @@ use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\DeleteAction;
+
 
 class ComplaintsTable
 {
@@ -191,8 +194,14 @@ class ComplaintsTable
                     ->icon('heroicon-m-arrow-top-right-on-square')
                     ->color('gray')
                     ->url(fn ($record) => route('filament.admin.resources.complaints.view', $record)),
+                    
+                     DeleteAction::make(),
             ])
-            ->bulkActions([])
+            ->bulkActions([
+                DeleteBulkAction::make(),
+
+            ])
+
             ->emptyStateIcon('heroicon-o-inbox')
             ->emptyStateHeading('No Complaints Yet')
             ->emptyStateDescription('When users submit complaints, they will appear here.');
