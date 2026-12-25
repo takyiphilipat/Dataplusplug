@@ -16,6 +16,7 @@ class Product extends Model
         'nagonu_network',
         'nagonu_offer_id',
         'is_active',
+        'in_stock',
     ];
 
     protected $casts = [
@@ -23,6 +24,7 @@ class Product extends Model
         'price'           => 'decimal:2',
         'nagonu_price'    => 'decimal:2',
         'nagonu_offer_id' => 'integer',
+        'in_stock'        => 'boolean',
     ];
 
     public function category()

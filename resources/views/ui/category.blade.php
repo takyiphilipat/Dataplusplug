@@ -138,8 +138,10 @@
                                         @foreach($category->products as $product)
                                             <option value="{{ $product->id }}"
                                                     data-price="{{ $product->price }}"
+                                                    {{ !$product->in_stock ? 'disabled' : '' }}
                                                     {{ old('product_id') == $product->id ? 'selected' : '' }}>
                                                 {{ $product->name }} - GHS {{ number_format($product->price, 2) }}
+                                                {{ !$product->in_stock ? '(Out of stock)' : '' }}
                                             </option>
                                         @endforeach
                                     </select>

@@ -46,13 +46,12 @@ class OrdersController extends Controller
                 'product_id.exists'           => 'Selected product is invalid.',
             ]);
 
-            $product = Product::findOrFail($validated['product_id']);
+         $product = Product::findOrFail($request->product_id);
 
-            if (isset($product->is_active) && !$product->is_active) {
-                return redirect()->back()
-                    ->with('error', 'Selected product is currently unavailable.')
-                    ->withInput();
-            }
+if (! $product->is_active || ! $product->in_stock) {
+    return back()->withErrors(['product_id' => 'This package is currently out of stock.'])->withInput();
+}
+
 
             $agentId     = null;
             $agentProfit = 0;
