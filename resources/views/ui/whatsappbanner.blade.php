@@ -9,14 +9,14 @@
                         <p class="mb-0">Join our WhatsApp channel and get updates, support & offers instantly.</p>
                     </div>
                     <div class="banner-button text-center text-md-end">
-                        <a href="https://whatsapp.com/channel/0029VaDl5weJkK79s6c9sC0Q" target="_blank" class="btn btn-light btn-lg fw-bold">
-                            <i class="fab fa-whatsapp me-2"></i> Join Our Channel
+                        <a href="https://chat.whatsapp.com/EAKCsc2icK20TN1uSFykhM?mode=gi_t" target="_blank" class="btn btn-light btn-lg fw-bold">
+                            <i class="fab fa-whatsapp me-2"></i> Join Our Group
                         </a>
                     </div>
                 </div>
             </div>
         </div>
-        
+
     </div>
 </section>
 

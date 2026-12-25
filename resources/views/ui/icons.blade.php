@@ -1,47 +1,26 @@
+
+
+@php
+    $features = \App\Models\FeatureItem::where('is_active', true)->orderBy('sort_order')->get();
+@endphp
+
+@if($features->isNotEmpty())
 <section class="cfeature-bar">
-
-    <div class="feature-wrapper">
-
-        <!-- Feature 1 -->
-        <div class="feature-item">
-            <i class="fas fa-truck-fast feature-icon"></i>
-            <h4>Fast Delivery</h4>
-            <p>Faster data delivery for all networks.</p>
-        </div>
-
-        <!-- Divider -->
-        <div class="feature-divider"></div>
-
-        <!-- Feature 2 -->
-        <div class="feature-item">
-            <i class="fas fa-credit-card feature-icon"></i>
-            <h4>Secured Payment</h4>
-            <p>100% secured payment.</p>
-        </div>
-
-        <!-- Divider -->
-        <div class="feature-divider"></div>
-
-        <!-- Feature 3 -->
-        <div class="feature-item">
-            <i class="fas fa-headset feature-icon"></i>
-            <h4>Customer Support</h4>
-            <p>24/7 Customer support.</p>
-        </div>
-
-        <!-- Divider -->
-        <div class="feature-divider"></div>
-
-        <!-- Feature 4 -->
-        <div class="feature-item">
-            <i class="fas fa-money-bill-wave feature-icon"></i>
-            <h4>Affordable Packages</h4>
-            <p>Access cheap data bundles easily.</p>
-        </div>
-
+    <div class="feature-wrapper" style="--desktop-cols: {{ $features->count() * 2 - 1 }}">
+        @foreach($features as $feature)
+            <div class="feature-item">
+                <i class="{{ $feature->icon }} feature-icon"
+                     style="{{ \App\Support\FaIcons::style($feature->icon) }}"></i>
+                <h4>{{ $feature->title }}</h4>
+                <p>{{ $feature->text }}</p>
+            </div>
+            @unless($loop->last)
+                <div class="feature-divider"></div>
+            @endunless
+        @endforeach
     </div>
-
 </section>
+@endif
 <style>
 
 .cfeature-bar {

@@ -68,6 +68,7 @@ class AdminPanelProvider extends PanelProvider
                     </style>
 
                     <!-- Google Analytics -->
+                    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
                     <script async src="https://www.googletagmanager.com/gtag/js?id=G-S0WQN1R62R"></script>
                     <script>
                         window.dataLayer = window.dataLayer || [];

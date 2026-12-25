@@ -55,6 +55,7 @@ class ProductsTable
                     ->money('GHS')
                     ->sortable(),
 
+
                 // ✅ Inline editable selling price
                 TextInputColumn::make('price')
                     ->label('Sell Price (GH₵)')
@@ -75,6 +76,10 @@ class ProductsTable
 
                 ToggleColumn::make('is_active')
                     ->label('Active'),
+
+                ToggleColumn::make('in_stock')
+                    ->label('In Stock')
+                    ->default(true),
 
                 TextColumn::make('created_at')
                     ->label('Created')
